@@ -3,7 +3,7 @@ import { ArrowLeft as BackArrow } from 'lucide-react';
 import TopicRankActions from '../components/template/TopicRankActions';
 import { useState, useEffect, useRef } from 'react'
 import useCooldown from '../lib/useCooldown'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import { ThumbsUp, ThumbsDown, MessageSquare, Share2, Download, Star, ListOrdered, Eye, Flag, Trash2, Swords, Clock } from 'lucide-react'
 import { loginPath } from '../lib/navigation'
 import Avatar from '../components/ui/Avatar'
@@ -98,6 +98,7 @@ function UserTopBar({ userId, username, avatarUrl, timeLabel }) {
 function RankingCard({ ranking, tiersDef }) {
   const { currentUser } = useUser()
   const navigate = useNavigate()
+  const location = useLocation()
   const toast = useToast()
   const { t } = useTranslation()
   // seed จาก ranking.user_vote เท่านั้น — ห้าม useState(null) เฉยๆ (ดู docs/feature-like-dislike-voting.md §8)
@@ -115,7 +116,7 @@ function RankingCard({ ranking, tiersDef }) {
   const handleVote = async (type) => {
     if (!currentUser) {
       toast.warning(t('template.warnLoginVote'))
-      navigate('/login')
+      navigate(loginPath(location.pathname + location.search))
       return
     }
     if (!voteGuardRef.current.acquire(ranking.id)) return
@@ -401,7 +402,7 @@ function TemplateDetailContent() {
   const handleReport = async () => {
     if (!currentUser) {
       toast.warning(t('template.warnLoginReport'))
-      navigate('/login')
+      navigate(loginPath(location.pathname + location.search))
       return
     }
     if (!reportReason.trim()) {
@@ -427,7 +428,7 @@ function TemplateDetailContent() {
   const handleTemplateVote = async (type) => {
     if (!currentUser) {
       toast.warning(t('template.warnLoginVote'))
-      navigate('/login')
+      navigate(loginPath(location.pathname + location.search))
       return
     }
     if (!templateVoteGuardRef.current.acquire(templateId)) return

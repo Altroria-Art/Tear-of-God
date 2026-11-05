@@ -232,9 +232,9 @@ console.log('Running Test 4: filename ไม่มีอักขระต้อ
 }
 
 // ─────────────────────────────────────────────────────────────
-// Test 5: Participant = All -> วาง User A, User B, User C ในแนวนอน (ต่อขวา)
+// Test 5: Participant = All -> วาง User A, User B, User C ในแนวตั้ง (เรียงลงมาข้างล่าง)
 // ─────────────────────────────────────────────────────────────
-console.log('Running Test 5: Participant = All -> วาง User A, User B, User C แนวนอน (ต่อขวา)...')
+console.log('Running Test 5: Participant = All -> วาง User A, User B, User C แนวตั้ง (เรียงลงมาข้างล่าง)...')
 {
   const mockParticipantsMulti = [
     {
@@ -291,8 +291,8 @@ console.log('Running Test 5: Participant = All -> วาง User A, User B, User
   assert(wb, 'Workbook must be created')
   assert(ws, 'Worksheet must be created')
 
-  // ผู้ใช้เรียงตาม username: กานดา (Col 0, 1 -> A, B), มะเหมี่ยว (Col 3, 4 -> D, E), สมชาย (Col 6, 7 -> G, H)
-  // ── Block 0: กานดา (Columns A & B) ──
+  // ผู้ใช้เรียงตาม username ต่อลงมาข้างล่าง: กานดา (Block 0), มะเหมี่ยว (Block 1), สมชาย (Block 2)
+  // ── Block 0: กานดา (Rows 1 - 10) ──
   assert.equal(ws['A1']?.v, 'Template')
   assert.equal(ws['B1']?.v, 'ร้านกาแฟใน มหาวิทยาลัยพะเยา')
   assert.equal(ws['A2']?.v, 'Participant')
@@ -313,92 +313,91 @@ console.log('Running Test 5: Participant = All -> วาง User A, User B, User
   assert.equal(ws['A10']?.v, 'B')
   assert.equal(ws['B10']?.v, 'All Cafe')
 
-  // ── Spacer Column C (ระหว่าง Block 0 กับ Block 1) ──
-  assert(!ws['C1']?.v, 'Column C row 1 must be blank spacer')
-  assert(!ws['C2']?.v, 'Column C row 2 must be blank spacer')
-  assert(!ws['C7']?.v, 'Column C row 7 must be blank spacer')
-  assert(!ws['C8']?.v, 'Column C row 8 must be blank spacer')
+  // ── Spacer rows (แถว 11, 12 ระหว่าง Block 0 กับ Block 1) ──
+  assert(!ws['A11']?.v, 'Row 11 must be blank spacer')
+  assert(!ws['A12']?.v, 'Row 12 must be blank spacer')
 
-  // ── Block 1: มะเหมี่ยว (Columns D & E) ──
-  assert.equal(ws['D1']?.v, 'Template')
-  assert.equal(ws['E1']?.v, 'ร้านกาแฟใน มหาวิทยาลัยพะเยา')
-  assert.equal(ws['D2']?.v, 'Participant')
-  assert.equal(ws['E2']?.v, 'มะเหมี่ยว')
-  assert.equal(ws['D3']?.v, 'Faculty')
-  assert.equal(ws['E3']?.v, 'คณะเทคโนโลยีสารสนเทศและการสื่อสาร')
-  assert.equal(ws['D4']?.v, 'Major')
-  assert.equal(ws['E4']?.v, 'สาขาวิชาวิศวกรรมซอฟต์แวร์')
-  assert.equal(ws['D5']?.v, 'Academic Year')
-  assert.equal(ws['E5']?.v, '67')
-  assert(!ws['D6']?.v, 'Row 6 must be blank spacer')
-  assert.equal(ws['D7']?.v, 'Tier')
-  assert.equal(ws['E7']?.v, 'Items')
-  assert.equal(ws['D8']?.v, 'S')
-  assert.equal(ws['E8']?.v, 'Cafe Amazon, Inthanin')
-  assert.equal(ws['D9']?.v, 'A')
-  assert.equal(ws['E9']?.v, 'All Cafe')
-  assert.equal(ws['D10']?.v, 'B')
-  assert.equal(ws['E10']?.v, '-', 'มะเหมี่ยว ไม่มีไอเทมใน B')
+  // ── Block 1: มะเหมี่ยว (Rows 13 - 22) ──
+  assert.equal(ws['A13']?.v, 'Template')
+  assert.equal(ws['B13']?.v, 'ร้านกาแฟใน มหาวิทยาลัยพะเยา')
+  assert.equal(ws['A14']?.v, 'Participant')
+  assert.equal(ws['B14']?.v, 'มะเหมี่ยว')
+  assert.equal(ws['A15']?.v, 'Faculty')
+  assert.equal(ws['B15']?.v, 'คณะเทคโนโลยีสารสนเทศและการสื่อสาร')
+  assert.equal(ws['A16']?.v, 'Major')
+  assert.equal(ws['B16']?.v, 'สาขาวิชาวิศวกรรมซอฟต์แวร์')
+  assert.equal(ws['A17']?.v, 'Academic Year')
+  assert.equal(ws['B17']?.v, '67')
+  assert(!ws['A18']?.v, 'Row 18 must be blank spacer')
+  assert.equal(ws['A19']?.v, 'Tier')
+  assert.equal(ws['B19']?.v, 'Items')
+  assert.equal(ws['A20']?.v, 'S')
+  assert.equal(ws['B20']?.v, 'Cafe Amazon, Inthanin')
+  assert.equal(ws['A21']?.v, 'A')
+  assert.equal(ws['B21']?.v, 'All Cafe')
+  assert.equal(ws['A22']?.v, 'B')
+  assert.equal(ws['B22']?.v, '-', 'มะเหมี่ยว ไม่มีไอเทมใน B')
 
-  // ── Spacer Column F (ระหว่าง Block 1 กับ Block 2) ──
-  assert(!ws['F1']?.v, 'Column F row 1 must be blank spacer')
-  assert(!ws['F7']?.v, 'Column F row 7 must be blank spacer')
+  // ── Spacer rows (แถว 23, 24 ระหว่าง Block 1 กับ Block 2) ──
+  assert(!ws['A23']?.v, 'Row 23 must be blank spacer')
+  assert(!ws['A24']?.v, 'Row 24 must be blank spacer')
 
-  // ── Block 2: สมชาย (Columns G & H) ──
-  assert.equal(ws['G1']?.v, 'Template')
-  assert.equal(ws['H1']?.v, 'ร้านกาแฟใน มหาวิทยาลัยพะเยา')
-  assert.equal(ws['G2']?.v, 'Participant')
-  assert.equal(ws['H2']?.v, 'สมชาย')
-  assert.equal(ws['G3']?.v, 'Faculty')
-  assert.equal(ws['H3']?.v, 'คณะวิศวกรรมศาสตร์')
-  assert.equal(ws['G4']?.v, 'Major')
-  assert.equal(ws['H4']?.v, 'สาขาวิชาวิศวกรรมคอมพิวเตอร์')
-  assert.equal(ws['G5']?.v, 'Academic Year')
-  assert.equal(ws['H5']?.v, '66')
-  assert(!ws['G6']?.v, 'Row 6 must be blank spacer')
-  assert.equal(ws['G7']?.v, 'Tier')
-  assert.equal(ws['H7']?.v, 'Items')
-  assert.equal(ws['G8']?.v, 'S')
-  assert.equal(ws['H8']?.v, 'Starbucks')
-  assert.equal(ws['G9']?.v, 'A')
-  assert.equal(ws['H9']?.v, 'Inthanin')
-  assert.equal(ws['G10']?.v, 'B')
-  assert.equal(ws['H10']?.v, '-', 'สมชาย ไม่มีไอเทมใน B')
+  // ── Block 2: สมชาย (Rows 25 - 34) ──
+  assert.equal(ws['A25']?.v, 'Template')
+  assert.equal(ws['B25']?.v, 'ร้านกาแฟใน มหาวิทยาลัยพะเยา')
+  assert.equal(ws['A26']?.v, 'Participant')
+  assert.equal(ws['B26']?.v, 'สมชาย')
+  assert.equal(ws['A27']?.v, 'Faculty')
+  assert.equal(ws['B27']?.v, 'คณะวิศวกรรมศาสตร์')
+  assert.equal(ws['A28']?.v, 'Major')
+  assert.equal(ws['B28']?.v, 'สาขาวิชาวิศวกรรมคอมพิวเตอร์')
+  assert.equal(ws['A29']?.v, 'Academic Year')
+  assert.equal(ws['B29']?.v, '66')
+  assert(!ws['A30']?.v, 'Row 30 must be blank spacer')
+  assert.equal(ws['A31']?.v, 'Tier')
+  assert.equal(ws['B31']?.v, 'Items')
+  assert.equal(ws['A32']?.v, 'S')
+  assert.equal(ws['B32']?.v, 'Starbucks')
+  assert.equal(ws['A33']?.v, 'A')
+  assert.equal(ws['B33']?.v, 'Inthanin')
+  assert.equal(ws['A34']?.v, 'B')
+  assert.equal(ws['B34']?.v, '-', 'สมชาย ไม่มีไอเทมใน B')
 
-  // ── ตรวจสอบความกว้างของแต่ละบล็อกเท่ากัน ──
-  // Col 0, 1, 2 (Block 0): 18, 60, 4
-  assert.equal(ws['!cols']?.[0]?.wch, 18)
-  assert.equal(ws['!cols']?.[1]?.wch, 60)
-  assert.equal(ws['!cols']?.[2]?.wch, 4)
-  // Col 3, 4, 5 (Block 1): 18, 60, 4
-  assert.equal(ws['!cols']?.[3]?.wch, 18)
-  assert.equal(ws['!cols']?.[4]?.wch, 60)
-  assert.equal(ws['!cols']?.[5]?.wch, 4)
-  // Col 6, 7, 8 (Block 2): 18, 60, 4
-  assert.equal(ws['!cols']?.[6]?.wch, 18)
-  assert.equal(ws['!cols']?.[7]?.wch, 60)
-  assert.equal(ws['!cols']?.[8]?.wch, 4)
+  // ── คอลัมน์ D, G ต้องไม่มีข้อมูล (เพราะเปลี่ยนเป็นแนวตั้งเรียงลงล่างหมดแล้ว) ──
+  assert(!ws['D1']?.v, 'Column D must be empty in vertical layout')
+  assert(!ws['G1']?.v, 'Column G must be empty in vertical layout')
+
+  // ── ตรวจสอบความกว้างของคอลัมน์ A (20 wch) และ B (85 wch) ──
+  assert.equal(ws['!cols']?.[0]?.wch, 20)
+  assert.equal(ws['!cols']?.[1]?.wch, 85)
 
   // ── ตรวจสอบ styling และ tier colors ──
   // Metadata bold
   assert.equal(ws['A2']?.s?.font?.bold, true)
-  assert.equal(ws['D2']?.s?.font?.bold, true)
-  assert.equal(ws['G2']?.s?.font?.bold, true)
+  assert.equal(ws['A14']?.s?.font?.bold, true)
+  assert.equal(ws['A26']?.s?.font?.bold, true)
 
-  // Header bold
+  // User banner highlight (สีฟ้าอ่อน FFE8F0FE เพื่อให้เห็นชัดว่าใครเป็นใคร)
+  assert.equal(ws['A2']?.s?.fill?.fgColor?.rgb, 'FFE8F0FE')
+  assert.equal(ws['B2']?.s?.fill?.fgColor?.rgb, 'FFE8F0FE')
+  assert.equal(ws['A14']?.s?.fill?.fgColor?.rgb, 'FFE8F0FE')
+  assert.equal(ws['B14']?.s?.fill?.fgColor?.rgb, 'FFE8F0FE')
+
+  // Header bold + soft gray background (FFE2E8F0)
   assert.equal(ws['A7']?.s?.font?.bold, true)
-  assert.equal(ws['D7']?.s?.font?.bold, true)
-  assert.equal(ws['G7']?.s?.font?.bold, true)
+  assert.equal(ws['A7']?.s?.fill?.fgColor?.rgb, 'FFE2E8F0')
+  assert.equal(ws['A19']?.s?.font?.bold, true)
+  assert.equal(ws['A19']?.s?.fill?.fgColor?.rgb, 'FFE2E8F0')
 
   // Tier S color #ef4444
   assert.equal(ws['A8']?.s?.fill?.fgColor?.rgb, 'FFEF4444')
-  assert.equal(ws['D8']?.s?.fill?.fgColor?.rgb, 'FFEF4444')
-  assert.equal(ws['G8']?.s?.fill?.fgColor?.rgb, 'FFEF4444')
+  assert.equal(ws['A20']?.s?.fill?.fgColor?.rgb, 'FFEF4444')
+  assert.equal(ws['A32']?.s?.fill?.fgColor?.rgb, 'FFEF4444')
 
   // Tier A color #f97316
   assert.equal(ws['A9']?.s?.fill?.fgColor?.rgb, 'FFF97316')
-  assert.equal(ws['D9']?.s?.fill?.fgColor?.rgb, 'FFF97316')
-  assert.equal(ws['G9']?.s?.fill?.fgColor?.rgb, 'FFF97316')
+  assert.equal(ws['A21']?.s?.fill?.fgColor?.rgb, 'FFF97316')
+  assert.equal(ws['A33']?.s?.fill?.fgColor?.rgb, 'FFF97316')
 
   // Filename contains 'all'
   assert(filename.includes('all'), `Filename must include 'all': ${filename}`)
@@ -491,15 +490,18 @@ console.log('Running Test 7: Participant = All + selectedTiers filter -> แส�
     filteredRankings: mockParticipantsMulti,
   })
 
-  // แถว 8 คือ Tier S
+  // Block 0 (มะเหมี่ยว): แถว 8 คือ Tier S
   assert.equal(ws['A8']?.v, 'S')
   assert.equal(ws['B8']?.v, 'Cafe Amazon')
-  assert.equal(ws['D8']?.v, 'S')
-  assert.equal(ws['E8']?.v, 'Starbucks')
+
+  // Block 1 (สมชาย): แถว 18 คือ Tier S (แถว 11-17 คือหัวข้อและ spacer)
+  assert.equal(ws['A18']?.v, 'S')
+  assert.equal(ws['B18']?.v, 'Starbucks')
 
   // แถว 9 ต้องไม่มีข้อมูลเทียร์ A เพราะไม่ได้เลือก
   assert(!ws['A9']?.v, 'Tier A must not be shown when not in displayTiers')
-  assert(!ws['D9']?.v, 'Tier A must not be shown when not in displayTiers')
+  // Column D ต้องไม่มีข้อมูล
+  assert(!ws['D8']?.v, 'Column D must be empty in vertical layout')
 
   console.log('✔ Test 7 passed!')
 }

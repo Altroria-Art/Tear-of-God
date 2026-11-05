@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { UserPlus, Check } from 'lucide-react';
+import { Plus, Check } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../context/UserContext';
 import { toggleFollow } from '../../lib/api';
+import { loginPath } from '../../lib/navigation';
 import { useToast } from '../ui/Toast';
 
 export default function UserFollowButton({
@@ -53,7 +54,7 @@ export default function UserFollowButton({
         onRequireAuth(location.pathname + location.search);
       } else {
         toast.warning(t('profile.errLoginFollow'));
-        navigate('/login');
+        navigate(loginPath(location.pathname + location.search));
       }
       return;
     }
@@ -88,36 +89,24 @@ export default function UserFollowButton({
   };
 
   if (compact) {
-    const label = ariaLabel || '';
+    // Like TikTok: once followed, the avatar badge disappears completely
+    // so it NEVER covers the person's photo!
     if (isFollowing) {
-      return (
-        <button
-          type="button"
-          onClick={handleToggle}
-          disabled={busy}
-          aria-pressed={isFollowing}
-          aria-label={`${t('profile.unfollow')}${label ? ` ${label}` : ''}`}
-          title={`${t('profile.unfollow')}${label ? ` ${label}` : ''}`}
-          className={`z-10 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer transition-all active:scale-95 disabled:opacity-60 ${className}`}
-        >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-canvas shadow-sm">
-            <Check size={12} strokeWidth={3} />
-          </span>
-        </button>
-      );
+      return null;
     }
+    const label = ariaLabel || '';
     return (
       <button
         type="button"
         onClick={handleToggle}
         disabled={busy}
-        aria-pressed={isFollowing}
+        aria-pressed={false}
         aria-label={`${t('profile.follow')}${label ? ` ${label}` : ''}`}
         title={`${t('profile.follow')}${label ? ` ${label}` : ''}`}
-        className={`z-10 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer transition-all active:scale-95 disabled:opacity-60 ${className}`}
+        className={`z-10 flex h-7 w-7 items-center justify-center cursor-pointer transition-transform active:scale-75 disabled:opacity-60 ${className}`}
       >
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-canvas shadow-sm">
-          <UserPlus size={12} strokeWidth={3} />
+        <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#fe2c55] text-white ring-2 ring-surface shadow-sm hover:scale-110 transition-all">
+          <Plus size={11} strokeWidth={4} />
         </span>
       </button>
     );
@@ -132,9 +121,9 @@ export default function UserFollowButton({
         aria-pressed={isFollowing}
         aria-label={t('profile.following')}
         title={t('profile.unfollow')}
-        className={`inline-flex min-h-11 items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-line-soft bg-surface-glass text-ink-soft hover:bg-surface hover:text-ink transition-all active:scale-95 disabled:opacity-60 cursor-pointer ${className}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-line-soft bg-surface-glass text-ink-soft hover:bg-surface hover:text-ink transition-all active:scale-95 disabled:opacity-60 cursor-pointer ${className}`}
       >
-        <Check size={12} strokeWidth={2.5} className="text-brand" />
+        <Check size={13} strokeWidth={2.5} className="text-brand" />
         <span>{t('profile.following')}</span>
       </button>
     );
@@ -148,9 +137,9 @@ export default function UserFollowButton({
       aria-pressed={isFollowing}
       aria-label={t('profile.follow')}
       title={t('profile.follow')}
-      className={`inline-flex min-h-11 items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-brand bg-brand/10 hover:bg-brand/20 transition-all active:scale-95 disabled:opacity-60 cursor-pointer ${className}`}
+      className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white bg-[#fe2c55] hover:bg-[#e0264b] shadow-sm transition-all active:scale-95 disabled:opacity-60 cursor-pointer ${className}`}
     >
-      <UserPlus size={12} strokeWidth={2.5} />
+      <Plus size={14} strokeWidth={3} />
       <span>{t('profile.follow')}</span>
     </button>
   );

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { FACULTIES, UP_UNIVERSITY_NAME, getMajorsForFaculty, getAdmissionYears } from '../lib/university';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +25,11 @@ export default function Login() {
   const [loginPassword, setLoginPassword] = useState('');
   const [registerPassword, setRegisterPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [isUpStudent, setIsUpStudent] = useState(false);
+  const [facultyValue, setFacultyValue] = useState('');
+  const [majorValue, setMajorValue] = useState('');
+  const [admissionYear, setAdmissionYear] = useState('');
+  const admissionYears = useMemo(() => getAdmissionYears().reverse(), []);
   const [username, setUsername] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -40,6 +46,10 @@ export default function Login() {
     setLoginPassword('');
     setRegisterPassword('');
     setConfirmPassword('');
+    setIsUpStudent(false);
+    setFacultyValue('');
+    setMajorValue('');
+    setAdmissionYear('');
     setShowPassword(false);
     setShowConfirmPassword(false);
     setAuthError('');
@@ -59,7 +69,34 @@ export default function Login() {
     }
     setIsLoading(true);
     if (isRegister) {
-      const { error } = await registerUser({ email, password, username });
+      if (isUpStudent) {
+        if (!facultyValue) {
+          setIsLoading(false);
+          setAuthError(t('profile.errRequireFaculty'));
+          return;
+        }
+        if (!majorValue) {
+          setIsLoading(false);
+          setAuthError(t('profile.errRequireMajor'));
+          return;
+        }
+        if (!admissionYear) {
+          setIsLoading(false);
+          setAuthError(t('profile.errRequireAdmissionYear'));
+          return;
+        }
+      }
+
+      const educationPayload = isUpStudent
+        ? { university: UP_UNIVERSITY_NAME, faculty: facultyValue, major: majorValue, year: admissionYear }
+        : { university: null, faculty: null, major: null, year: null };
+
+      const { error } = await registerUser({
+        email,
+        password,
+        username,
+        ...educationPayload,
+      });
       setIsLoading(false);
       if (error) {
         setAuthError(t('auth.errRegisterFailed', { msg: error }));
@@ -75,10 +112,11 @@ export default function Login() {
         changeMode(false);
         if (loginError) {
           setAuthError(t('auth.errLoginFailed', { msg: loginError }));
-          navigate(`/login?next=${encodeURIComponent(setupPath)}`, { replace: true });
+          navigate(`/login?next=${encodeURIComponent(next)}`, { replace: true });
         } else {
           login(data);
-          navigate(setupPath, { replace: true });
+          // 📍 Always return directly to next (e.g. /create, /rank?template=..., or /)
+          navigate(next, { replace: true });
         }
       }
     } else {
@@ -103,7 +141,8 @@ export default function Login() {
       if (syncError) { setAuthError(t('auth.errSyncFailed', { msg: syncError })); return; }
       login(dbUser);
       toast.success(t('auth.successWelcome', { name: dbUser?.username || firebaseUser.username }));
-      navigate(isNewUser ? setupPath : next, { replace: true });
+      const hasPendingAction = next && next !== '/' && next !== '/profile';
+      navigate(hasPendingAction ? next : (isNewUser ? setupPath : next), { replace: true });
     } catch (error) {
       setAuthError(t('auth.errGoogleFailed', { msg: error.message }));
     } finally {
@@ -215,6 +254,101 @@ export default function Login() {
                   {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+            </div>
+
+            {/* UP Student / Membership Selection */}
+            <div className="rounded-xl border border-line-soft bg-surface-glass p-3.5 space-y-3">
+              <label className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
+                🎓 {t('profile.membershipQuestion')}
+              </label>
+              <div className="flex flex-wrap gap-4">
+                <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
+                  <input
+                    type="radio"
+                    name="signup-up-student"
+                    checked={!isUpStudent}
+                    onChange={() => {
+                      setIsUpStudent(false);
+                      setFacultyValue('');
+                      setMajorValue('');
+                      setAdmissionYear('');
+                    }}
+                    className="accent-brand"
+                  />
+                  <span>{t('auth.generalUser')}</span>
+                </label>
+                <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
+                  <input
+                    type="radio"
+                    name="signup-up-student"
+                    checked={isUpStudent}
+                    onChange={() => setIsUpStudent(true)}
+                    className="accent-brand"
+                  />
+                  <span>{t('auth.upStudent')}</span>
+                </label>
+              </div>
+
+              {isUpStudent && (
+                <div className="pt-2 space-y-2.5 border-t border-line-soft">
+                  <div>
+                    <label htmlFor="signup-faculty" className="block text-[11px] font-bold text-ink-soft mb-1">
+                      {t('profile.faculty')} *
+                    </label>
+                    <select
+                      id="signup-faculty"
+                      value={facultyValue}
+                      onChange={(e) => {
+                        setFacultyValue(e.target.value);
+                        setMajorValue('');
+                      }}
+                      className="w-full bg-surface border border-line-soft text-ink rounded-lg p-2 text-xs outline-none focus:ring-2 focus:ring-brand"
+                    >
+                      <option value="">{t('profile.selectFaculty')}</option>
+                      {FACULTIES.map((f) => (
+                        <option key={f.id} value={f.name}>{f.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="signup-major" className="block text-[11px] font-bold text-ink-soft mb-1">
+                      {t('profile.major')} *
+                    </label>
+                    <select
+                      id="signup-major"
+                      value={majorValue}
+                      onChange={(e) => setMajorValue(e.target.value)}
+                      disabled={!facultyValue}
+                      className={`w-full bg-surface border border-line-soft text-ink rounded-lg p-2 text-xs outline-none focus:ring-2 focus:ring-brand ${
+                        facultyValue ? '' : 'cursor-not-allowed opacity-50'
+                      }`}
+                    >
+                      <option value="">{t('profile.selectMajor')}</option>
+                      {getMajorsForFaculty(facultyValue).map((m) => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="signup-admission-year" className="block text-[11px] font-bold text-ink-soft mb-1">
+                      {t('profile.admissionYear')} *
+                    </label>
+                    <select
+                      id="signup-admission-year"
+                      value={admissionYear}
+                      onChange={(e) => setAdmissionYear(e.target.value)}
+                      className="w-full bg-surface border border-line-soft text-ink rounded-lg p-2 text-xs outline-none focus:ring-2 focus:ring-brand"
+                    >
+                      <option value="">{t('profile.selectAdmissionYear')}</option>
+                      {admissionYears.map((y) => (
+                        <option key={y} value={y}>{y}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
             </div>
             <button type="submit" disabled={isLoading} className="play-button w-full mt-2">
               {isLoading ? t('auth.processing') : t('auth.signUp')}

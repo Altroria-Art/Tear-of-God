@@ -575,6 +575,7 @@ r.created_at DESC, r.id DESC`;
             if (feedType === 'for_you' && poolIds.length === 0) {
               personalizationFallback = true;
               let fbWhere = pageWhere;
+              const fbParams = [...pageWhereParams];
               if (isToday) {
                 fbWhere += ` AND COALESCE(r.last_activity_at, r.created_at) >= datetime(date('now', '+7 hours'), '-7 hours')`;
               } else if (days) {

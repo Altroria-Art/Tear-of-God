@@ -119,6 +119,25 @@ const RankTierList = () => {
     catch { setDraftStatus('editor.draftUnavailable'); }
   }, [loadedKey, draftKey, title, description, items, selectedHashtags, currentUserId, resumeDraftKey]);
 
+  useEffect(() => {
+    const flushDraft = () => {
+      try {
+        const sig = loadedKey?.signature || '';
+        localStorage.setItem(guestDraftKey, JSON.stringify({ signature: sig, title, description, items, hashtags: selectedHashtags }));
+        if (currentUserId) {
+          localStorage.setItem(draftKey, JSON.stringify({ signature: sig, title, description, items, hashtags: selectedHashtags }));
+        }
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener('beforeunload', flushDraft);
+    return () => {
+      window.removeEventListener('beforeunload', flushDraft);
+      flushDraft();
+    };
+  }, [loadedKey, guestDraftKey, draftKey, currentUserId, title, description, items, selectedHashtags]);
+
   const [selectedItemForModal, setSelectedItemForModal] = useState(null);
 
   const handleItemClick = (item) => {
@@ -223,10 +242,9 @@ const RankTierList = () => {
     if (!currentUser) {
       // Flush before leaving and prefer this guest draft over an older account draft on return.
       try {
-        if (loadedKey?.key === draftKey) {
-          localStorage.setItem(guestDraftKey, JSON.stringify({ signature: loadedKey.signature, title, description, items, hashtags: selectedHashtags }));
-          sessionStorage.setItem(resumeDraftKey, 'guest');
-        }
+        const sig = loadedKey?.signature || '';
+        localStorage.setItem(guestDraftKey, JSON.stringify({ signature: sig, title, description, items, hashtags: selectedHashtags }));
+        sessionStorage.setItem(resumeDraftKey, 'guest');
       } catch {
         toast.warning(t('editor.draftUnavailable'));
         return;

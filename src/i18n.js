@@ -52,7 +52,10 @@ export async function switchLanguage(lng) {
 }
 
 export async function prepareInitialLanguage() {
-  if (stored === 'th') await switchLanguage('th');
+  // 📍 Standard language is Thai by default (เหมาะสำหรับนิสิต ม.พะเยา และคนไทย)
+  // หากผู้ใช้เคยเลือก 'en' ไว้ใน localStorage ถึงจะใช้ภาษาอังกฤษ
+  const target = stored === 'en' ? 'en' : 'th';
+  if (target === 'th') await switchLanguage('th');
 }
 
 export default i18n;

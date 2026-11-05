@@ -274,7 +274,9 @@
     "sampleGames": "Games",
     "sampleFood": "Food",
     "sampleMovies": "Movies",
-    "sampleCampus": "Campus"
+    "sampleCampus": "Campus",
+    "generalUser": "General / Other University",
+    "upStudent": "University of Phayao (Student/Alumni)"
   },
   "feed": {
     "allSeen": "You're all caught up",

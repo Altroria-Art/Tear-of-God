@@ -91,12 +91,12 @@ function applyFreshViewCounts(result) {
 // ส่วนที่ 1: ระบบสมาชิก (Auth)
 // ==========================================
 
-export async function registerUser({ email, password, username }) {
+export async function registerUser({ email, password, username, university, faculty, major, year }) {
   try {
     const response = await apiFetch(`${API_URL}/api/auth`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'register', email, password, username })
+      body: JSON.stringify({ action: 'register', email, password, username, university, faculty, major, year })
     });
     return await readApiResponse(response);
   } catch {

@@ -78,10 +78,27 @@ export async function onRequest({ request, env, data: auth }) {
       const name = typeof payload.username === 'string' ? payload.username.trim() : '';
       if (!name || name.length > 50) return fail('ชื่อต้องมี 1–50 ตัวอักษร / Use 1–50 characters for your name');
       if (await db.prepare('SELECT id FROM profiles WHERE email = ?').bind(email).first()) return fail('อีเมลนี้ถูกใช้งานแล้ว / Email already registered', 409);
+      let university = null;
+      let faculty = null;
+      let major = null;
+      let year = null;
+
+      if (payload.university) {
+        if (payload.university !== UP_UNIVERSITY_NAME) return fail('มหาวิทยาลัยไม่ถูกต้อง');
+        university = UP_UNIVERSITY_NAME;
+        const knownFaculty = getFacultyByName(payload.faculty);
+        if (!knownFaculty) return fail('คณะไม่ถูกต้อง');
+        faculty = payload.faculty;
+        if (!payload.major || !knownFaculty.majors.includes(payload.major)) return fail('สาขาไม่ตรงกับคณะที่เลือก');
+        major = payload.major;
+        if (!payload.year || !isValidAdmissionYear(payload.year)) return fail('ปีเข้าศึกษาไม่ถูกต้อง');
+        year = String(payload.year);
+      }
+
       const userId = 'user_' + crypto.randomUUID();
       const avatar = 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + encodeURIComponent(name);
-      const inserted = await db.prepare('INSERT OR IGNORE INTO profiles (id, username, email, password, avatar_url) VALUES (?, ?, ?, ?, ?)')
-        .bind(userId, name, email, await hashPassword(password), avatar).run();
+      const inserted = await db.prepare('INSERT OR IGNORE INTO profiles (id, username, email, password, avatar_url, university, faculty, major, year) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(userId, name, email, await hashPassword(password), avatar, university, faculty, major, year).run();
       if (!inserted.meta.changes) return fail('อีเมลนี้ถูกใช้งานแล้ว / Email already registered', 409);
       return reply({ success: true }, 201);
     }

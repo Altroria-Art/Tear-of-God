@@ -738,96 +738,96 @@ export function buildCommunityExcelWorkbook(XLSX, {
       }
     ]
 
-    const N = effectiveParticipants.length
-    const totalRowsCount = 7 + displayTiers.length
-    const aoaRows = Array.from({ length: totalRowsCount }, () => [])
+    const aoaRows = []
+    const blockMetadata = []
 
     effectiveParticipants.forEach((p, k) => {
-      const startCol = k * 3
       const username = p.username || p.display_name || p.name || t('excel.unknown', { defaultValue: "Unknown" })
       const faculty = p.faculty || facultyDisplay
       const major = p.major || majorDisplay
       const year = p.year ? String(p.year) : yearDisplay
 
-      // แถว 0-4 Metadata ของผู้ใช้แต่ละคน
-      aoaRows[0][startCol] = t('excel.topic', { defaultValue: "Template" })
-      aoaRows[0][startCol + 1] = templateTitle
-      aoaRows[0][startCol + 2] = ''
+      const startRow = aoaRows.length
 
-      aoaRows[1][startCol] = t('excel.person', { defaultValue: "Participant" })
-      aoaRows[1][startCol + 1] = username
-      aoaRows[1][startCol + 2] = ''
+      // แถว 0-4: Metadata ของผู้ใช้แต่ละคน (เขียนหัวข้อลงมาข้างล่างแนวตั้ง)
+      aoaRows.push([t('excel.topic', { defaultValue: "Template" }), templateTitle])
+      const userRow = aoaRows.length
+      aoaRows.push([t('excel.person', { defaultValue: "Participant" }), username])
+      aoaRows.push([t('excel.faculty', { defaultValue: "Faculty" }), faculty])
+      aoaRows.push([t('excel.major', { defaultValue: "Major" }), major])
+      aoaRows.push([t('excel.year', { defaultValue: "Academic Year" }), year])
 
-      aoaRows[2][startCol] = t('excel.faculty', { defaultValue: "Faculty" })
-      aoaRows[2][startCol + 1] = faculty
-      aoaRows[2][startCol + 2] = ''
+      // แถว 5: ช่องว่างคั่นระหว่าง metadata กับตาราง
+      aoaRows.push([])
 
-      aoaRows[3][startCol] = t('excel.major', { defaultValue: "Major" })
-      aoaRows[3][startCol + 1] = major
-      aoaRows[3][startCol + 2] = ''
+      // แถว 6: Header ตาราง: Tier | Items
+      const headerRow = aoaRows.length
+      aoaRows.push([t('excel.tier', { defaultValue: "Tier" }), t('excel.items', { defaultValue: "Items" })])
 
-      aoaRows[4][startCol] = t('excel.year', { defaultValue: "Academic Year" })
-      aoaRows[4][startCol + 1] = year
-      aoaRows[4][startCol + 2] = ''
-
-      // แถว 5 ช่องว่างคั่นระหว่าง metadata กับตาราง
-      aoaRows[5][startCol] = ''
-      aoaRows[5][startCol + 1] = ''
-      aoaRows[5][startCol + 2] = ''
-
-      // แถว 6 Header ตาราง: Tier | Items
-      aoaRows[6][startCol] = t('excel.tier', { defaultValue: "Tier" })
-      aoaRows[6][startCol + 1] = t('excel.items', { defaultValue: "Items" })
-      aoaRows[6][startCol + 2] = ''
-
-      // แถว 7+ Tier Data rows
-      displayTiers.forEach((tier, tIdx) => {
-        const rIdx = 7 + tIdx
-        aoaRows[rIdx][startCol] = tier.label
-        aoaRows[rIdx][startCol + 1] = getUserTierItems(p, tier.label)
-        aoaRows[rIdx][startCol + 2] = ''
+      // แถว 7+: Tier data rows
+      const tierStartRow = aoaRows.length
+      displayTiers.forEach(tier => {
+        aoaRows.push([tier.label, getUserTierItems(p, tier.label)])
       })
+
+      blockMetadata.push({
+        startRow,
+        userRow,
+        headerRow,
+        tierStartRow,
+        tierCount: displayTiers.length,
+      })
+
+      // เว้นช่องว่างระหว่างผู้ใช้ 2 แถว เพื่อความสบายตาในการเลื่อนลง และแยกบล็อกคนชัดเจน
+      if (k < effectiveParticipants.length - 1) {
+        aoaRows.push([])
+        aoaRows.push([])
+      }
     })
 
     const ws = XLSX.utils.aoa_to_sheet(aoaRows)
 
-    // Column widths: แต่ละ block กว้างเท่ากัน (Tier 18 wch, Items 60 wch, spacer 4 wch)
-    const colWidths = []
-    for (let k = 0; k < N; k++) {
-      colWidths.push({ wch: 18 })
-      colWidths.push({ wch: 60 })
-      colWidths.push({ wch: 4 })
-    }
-    ws['!cols'] = colWidths
+    // Column widths: คอลัมน์ A กว้างพอสำหรับ Tier/Labels (20 wch), คอลัมน์ B กว้างพอสำหรับ Items (85 wch)
+    ws['!cols'] = [{ wch: 20 }, { wch: 85 }]
 
-    // Styling สำหรับแต่ละบล็อก
-    effectiveParticipants.forEach((_, k) => {
-      const startCol = k * 3
-
-      // 1. Metadata labels bold (Col startCol, แถว 0-4)
-      for (let r = 0; r < 5; r++) {
-        const labelCell = XLSX.utils.encode_cell({ r, c: startCol })
+    // Styling สำหรับแต่ละบล็อก (แนวตั้ง) ให้สวยงามและมองออกง่ายว่าใครเป็นใคร
+    blockMetadata.forEach(({ startRow, userRow, headerRow, tierStartRow }) => {
+      // 1. Metadata labels bold (Col A, rows startRow to startRow + 4)
+      for (let r = startRow; r < startRow + 5; r++) {
+        const labelCell = XLSX.utils.encode_cell({ r, c: 0 })
         if (ws[labelCell]) {
           ws[labelCell].s = { font: { bold: true } }
         }
       }
 
-      // 2. Table Header bold + border (แถว 6: Col startCol และ startCol + 1)
-      for (let c = startCol; c <= startCol + 1; c++) {
-        const cellAddress = XLSX.utils.encode_cell({ r: 6, c })
+      // 2. แถบชื่อผู้จัดอันดับ (ทำให้สวยๆ ดูง่ายใครเป็นใคร): ไฮไลต์พื้นหลังสีฟ้าอ่อน + ตัวหนา + มีเส้นขอบ
+      const userLabelCell = XLSX.utils.encode_cell({ r: userRow, c: 0 })
+      const userValCell = XLSX.utils.encode_cell({ r: userRow, c: 1 })
+      const userHighlightStyle = {
+        font: { bold: true, sz: 11 },
+        fill: { fgColor: { rgb: 'FFE8F0FE' } },
+        border: thinBorder,
+      }
+      if (ws[userLabelCell]) ws[userLabelCell].s = userHighlightStyle
+      if (ws[userValCell]) ws[userValCell].s = userHighlightStyle
+
+      // 3. Table Header bold + border + soft gray background (แถว headerRow: Col 0 และ Col 1)
+      for (let c = 0; c <= 1; c++) {
+        const cellAddress = XLSX.utils.encode_cell({ r: headerRow, c })
         if (!ws[cellAddress]) ws[cellAddress] = {}
         ws[cellAddress].s = {
           border: thinBorder,
           font: { bold: true },
+          fill: { fgColor: { rgb: 'FFE2E8F0' } },
         }
       }
 
-      // 3. Table data rows (แถว 7+): tier color fill + border
+      // 4. Table data rows: tier color fill + border
       displayTiers.forEach((tier, tIdx) => {
-        const rowIdx = 7 + tIdx
+        const rIdx = tierStartRow + tIdx
 
-        // Tier cell (Col startCol)
-        const tierCell = XLSX.utils.encode_cell({ r: rowIdx, c: startCol })
+        // Tier cell (Col 0)
+        const tierCell = XLSX.utils.encode_cell({ r: rIdx, c: 0 })
         if (!ws[tierCell]) ws[tierCell] = {}
         const hexColor = (tier.color || '').replace('#', '').toUpperCase()
         ws[tierCell].s = {
@@ -836,8 +836,8 @@ export function buildCommunityExcelWorkbook(XLSX, {
           font: { bold: true },
         }
 
-        // Items cell (Col startCol + 1)
-        const itemsCell = XLSX.utils.encode_cell({ r: rowIdx, c: startCol + 1 })
+        // Items cell (Col 1)
+        const itemsCell = XLSX.utils.encode_cell({ r: rIdx, c: 1 })
         if (!ws[itemsCell]) ws[itemsCell] = {}
         ws[itemsCell].s = { border: thinBorder }
       })

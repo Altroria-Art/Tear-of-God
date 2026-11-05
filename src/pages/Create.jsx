@@ -146,7 +146,25 @@ const CreateTierList = () => {
         customHashtags: hashtags.filter((tag) => !DEFAULT_HASHTAGS.includes(tag)),
       });
     }, 180);
-    return () => clearTimeout(timer);
+
+    const flushOnExit = () => {
+      saveDraft({
+        version: DRAFT_VERSION,
+        title,
+        description,
+        tiers,
+        items,
+        selectedHashtags,
+        customHashtags: hashtags.filter((tag) => !DEFAULT_HASHTAGS.includes(tag)),
+      });
+    };
+    window.addEventListener('beforeunload', flushOnExit);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('beforeunload', flushOnExit);
+      flushOnExit();
+    };
   }, [title, description, tiers, items, selectedHashtags, hashtags]);
 
   const itemGroups = useMemo(() => groupEditorItems(items, tiers), [items, tiers]);
@@ -355,7 +373,20 @@ const CreateTierList = () => {
   };
 
   const handlePublish = async () => {
-    if (!currentUser) { toast.warning(t('create.warnLoginPublish')); navigate(loginPath('/create')); return; }
+    if (!currentUser) {
+      saveDraft({
+        version: DRAFT_VERSION,
+        title,
+        description,
+        tiers,
+        items,
+        selectedHashtags,
+        customHashtags: hashtags.filter((tag) => !DEFAULT_HASHTAGS.includes(tag)),
+      });
+      toast.warning(t('create.warnLoginPublish'));
+      navigate(loginPath('/create'));
+      return;
+    }
     if (isPublishing || publishPendingRef.current) return;
     if (!title.trim()) {
       revealAndFocus(titleInputRef.current);
@@ -494,25 +525,33 @@ const CreateTierList = () => {
 
 
       <div className="max-w-7xl mx-auto"><PlayHeader eyebrow={t('play.createEyebrow')} title={t('play.createTitle')}>
-        <ol className="editor-steps"><li>{t('play.stepItems')}</li><li>{t('play.stepRank')}</li><li>{t('play.stepName')}</li><li>{t('editor.publish')}</li></ol>
+        <ol className="editor-steps"><li>{t('play.stepName')}</li><li>{t('play.stepItems')}</li><li>{t('play.stepRank')}</li><li>{t('editor.publish')}</li></ol>
         {!currentUser && <p className="mt-3 text-xs text-muted">{t('create.guestStart')}</p>}
       </PlayHeader></div>
 
       <div className="create-workspace max-w-7xl mx-auto grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6 items-start">
           <div ref={quickAddRef} className={`quick-add-panel md:col-start-2 md:row-start-1 glass p-4 sm:p-6 rounded-2xl flex flex-col gap-4 ${items.length === 0 ? 'is-empty' : ''}`}>
-            <h3 className="font-black text-brand mb-1 flex items-center gap-2"><Zap size={18} className="text-brand shrink-0" /> {t('create.quickAdd')}</h3>
-            {items.length === 0 && <p className="create-board-hint create-tear-helper" role="status"><TearMascot pose="point" />{t('create.emptyBoardHint')}</p>}
-            <p className="text-xs text-muted font-medium">{t('create.quickAddHelp')}</p>
-            {duplicateItemNames.length > 0 && <div data-create-duplicate-warning className="rounded-xl border border-line-soft bg-tag p-3 text-sm text-ink">
-              <p className="font-semibold break-words">{t('create.errDuplicateItems', { names: describeDuplicateNames(duplicateItemNames) })}</p>
-              <p className="mt-2 text-xs text-ink-soft">{t('create.duplicateRepairHelp')}</p>
-              <button type="button" onClick={handleRemoveDuplicates} className="mt-3 min-h-11 rounded-lg border border-line-soft bg-surface px-3 font-semibold hover:bg-surface-glass transition-colors">{t('create.removeDuplicateItems')}</button>
-            </div>}
-            <textarea aria-label={t('create.quickAdd')} value={quickAddText} onChange={(e) => setQuickAddText(e.target.value)} placeholder={t('create.quickAddPh')} rows="2" className="w-full bg-surface border border-line-soft text-ink rounded-xl p-3 text-sm outline-none focus:ring-1 focus:ring-brand placeholder-muted transition-all resize-none mb-2"></textarea>
-            <div className="flex justify-end">
-              <button onClick={handleGenerateCards} className="play-button">
-                <Plus size={16} /> {t('create.generate')}
-              </button>
+            <div>
+              <p className="club-serial text-xs mb-1">TEAR OF GOD / 01</p>
+              <label htmlFor="create-list-name" className="block text-sm font-bold mb-1.5 text-ink uppercase tracking-wider">{t('create.templateName')} *</label>
+              <input id="create-list-name" ref={titleInputRef} type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('create.templateNamePh')} className="w-full bg-surface border border-line-soft text-ink rounded-xl p-3 outline-none focus:ring-1 focus:ring-brand placeholder-muted transition-all text-sm" />
+            </div>
+
+            <div className="border-t border-line-soft/50 pt-3 flex flex-col gap-2">
+              <h3 className="font-black text-brand text-sm flex items-center gap-2"><Zap size={16} className="text-brand shrink-0" /> {t('create.quickAdd')}</h3>
+              {items.length === 0 && <p className="create-board-hint create-tear-helper" role="status"><TearMascot pose="point" />{t('create.emptyBoardHint')}</p>}
+              <p className="text-xs text-muted font-medium">{t('create.quickAddHelp')}</p>
+              {duplicateItemNames.length > 0 && <div data-create-duplicate-warning className="rounded-xl border border-line-soft bg-tag p-3 text-sm text-ink">
+                <p className="font-semibold break-words">{t('create.errDuplicateItems', { names: describeDuplicateNames(duplicateItemNames) })}</p>
+                <p className="mt-2 text-xs text-ink-soft">{t('create.duplicateRepairHelp')}</p>
+                <button type="button" onClick={handleRemoveDuplicates} className="mt-3 min-h-11 rounded-lg border border-line-soft bg-surface px-3 font-semibold hover:bg-surface-glass transition-colors">{t('create.removeDuplicateItems')}</button>
+              </div>}
+              <textarea aria-label={t('create.quickAdd')} value={quickAddText} onChange={(e) => setQuickAddText(e.target.value)} placeholder={t('create.quickAddPh')} rows="2" className="w-full bg-surface border border-line-soft text-ink rounded-xl p-3 text-sm outline-none focus:ring-1 focus:ring-brand placeholder-muted transition-all resize-none mb-1"></textarea>
+              <div className="flex justify-end">
+                <button onClick={handleGenerateCards} className="play-button">
+                  <Plus size={16} /> {t('create.generate')}
+                </button>
+              </div>
             </div>
           </div>
         <div className="min-w-0 md:col-start-1 md:row-start-1 md:row-span-2 flex flex-col gap-6">
@@ -580,11 +619,6 @@ const CreateTierList = () => {
             <p className="club-serial mb-2">TEAR OF GOD / 03</p>
             <h2 className="font-bold">{t('create.makeItOfficial')}</h2>
             <div className="flex flex-col gap-5 mt-4">
-            <div>
-              <label htmlFor="create-list-name" className="block text-sm font-bold mb-2 text-ink-soft uppercase tracking-wider">{t('create.templateName')}</label>
-              <input id="create-list-name" ref={titleInputRef} type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('create.templateNamePh')} className="w-full bg-surface border border-line-soft text-ink rounded-xl p-3 outline-none focus:ring-1 focus:ring-brand placeholder-muted transition-all" />
-            </div>
-
             {/* 📍 Hashtags Section */}
             <div>
               <label className="block text-sm font-bold mb-1 text-ink-soft uppercase tracking-wider">{t('create.hashtags')}</label>

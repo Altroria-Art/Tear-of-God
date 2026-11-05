@@ -384,16 +384,34 @@ function PostDetailContent() {
               {/* 📍 คลิกชื่อ/รูปผู้สร้าง = ไปดูโปรไฟล์ของเขา */}
               <div className="post-author-cue flex min-w-0 items-center gap-3">
                 {authorId ? (
-                  <Link
-                    to={`/profile/${encodeURIComponent(authorId)}`}
-                    className="flex min-w-0 items-center gap-3 group cursor-pointer"
-                  >
-                    <Avatar name={author.name} src={author.avatarUrl} />
-                    <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="relative shrink-0">
+                      <Link
+                        to={`/profile/${encodeURIComponent(authorId)}`}
+                        className="block cursor-pointer hover:opacity-90 transition-opacity"
+                      >
+                        <Avatar name={author.name} src={author.avatarUrl} />
+                      </Link>
+                      <div className="sm:hidden absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+                        <UserFollowButton
+                          compact
+                          targetUserId={authorId}
+                          initialIsFollowing={post.profile?.is_following}
+                          ariaLabel={author.name}
+                        />
+                      </div>
+                    </div>
+                    <Link
+                      to={`/profile/${encodeURIComponent(authorId)}`}
+                      className="min-w-0 lg:col-start-1 lg:row-start-1 group cursor-pointer"
+                    >
                       <p className="truncate text-sm font-bold text-ink group-hover:text-highlight group-hover:underline transition-colors">{author.name}</p>
                       <p className="text-xs text-muted">{postedAt}</p>
+                    </Link>
+                    <div className="hidden sm:inline-flex">
+                      <UserFollowButton targetUserId={authorId} initialIsFollowing={post.profile?.is_following} className="shrink-0" />
                     </div>
-                  </Link>
+                  </div>
                 ) : (
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={author.name} src={author.avatarUrl} />
@@ -402,13 +420,6 @@ function PostDetailContent() {
                       <p className="text-xs text-muted">{postedAt}</p>
                     </div>
                   </div>
-                )}
-                {authorId && (
-                  <UserFollowButton
-                    targetUserId={authorId}
-                    initialIsFollowing={post.profile?.is_following}
-                    className="shrink-0"
-                  />
                 )}
               </div>
 

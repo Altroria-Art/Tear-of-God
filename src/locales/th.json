@@ -274,7 +274,9 @@
     "sampleGames": "เกม",
     "sampleFood": "อาหาร",
     "sampleMovies": "หนัง",
-    "sampleCampus": "มหาวิทยาลัย"
+    "sampleCampus": "มหาวิทยาลัย",
+    "generalUser": "บุคคลทั่วไป / สถาบันอื่น",
+    "upStudent": "มหาวิทยาลัยพะเยา (นิสิต/ศิษย์เก่า)"
   },
   "feed": {
     "allSeen": "ดูครบแล้ว",

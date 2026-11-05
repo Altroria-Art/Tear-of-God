@@ -228,12 +228,12 @@ function HomeTierCard({ post, onRequireAuth, onVoteChange, featured = false }) {
       {/* Header Profile & Use Template Button */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between mb-4">
         <div className="flex min-w-0 items-start gap-3 sm:items-center">
-          <div className="flex shrink-0 flex-col items-center">
+          <div className="relative shrink-0">
             {post.user_id ? (
               <Link
                 to={`/profile/${encodeURIComponent(post.user_id)}`}
                 data-auth-next={`/profile/${post.user_id}`}
-                className="w-10 h-10 rounded-full overflow-hidden bg-surface-glass border border-line-soft cursor-pointer hover:opacity-80 transition-opacity"
+                className="block w-10 h-10 rounded-full overflow-hidden bg-surface-glass border border-line-soft cursor-pointer hover:opacity-90 transition-opacity"
                 onClick={(e) => e.stopPropagation()}
               >
                 {post.profile?.avatar_url ? (
@@ -257,7 +257,8 @@ function HomeTierCard({ post, onRequireAuth, onVoteChange, featured = false }) {
                 )}
               </div>
             )}
-            <div className="sm:hidden -mt-2.5">
+            {/* TikTok-style follow button placed at bottom-center of avatar (mobile only, hidden on desktop to avoid duplicate) */}
+            <div className="sm:hidden absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 pointer-events-auto">
               <UserFollowButton
                 compact
                 targetUserId={post.user_id}
@@ -943,20 +944,23 @@ export default function HomeFeed() {
 
   return (
     <main className="min-h-screen font-sans">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-5">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-3 sm:pt-5">
         <PlayHeader variant="home" eyebrow={t('play.homeEyebrow')}
           title={<><span>{t('play.homeTitleLead')}</span><span><em>{t('play.homeTitleAccent')}</em></span></>}
           description={t('play.homeDescription')} visual={<HomeShowcase />}>
-          <div className="home-actions mt-4">
+          <div className="home-actions mt-3 sm:mt-4">
             <Link to="/discover/templates" className="play-button">{t('play.pickAction')}</Link>
             <a href="#home-feed" className="home-secondary-action">{t('play.browseAction')}</a>
             <Link to="/create" className="home-secondary-action">{t('play.newTopicAction')}</Link>
           </div>
         </PlayHeader>
       </div>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-2 pb-3 flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-xl font-extrabold text-ink">{t('play.feedHeading')}</h2><p className="text-sm text-muted mt-1">{t('play.feedHelp')}</p></div>
-        <Link to="/discover" className="inline-flex items-center gap-1 text-sm font-bold text-ink min-h-11">{t('nav.discover')} <ArrowUpRight size={14} /></Link>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-1 sm:pt-2 pb-2 sm:pb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="text-lg sm:text-xl font-extrabold text-ink">{t('play.feedHeading')}</h2>
+          <p className="hidden sm:block text-sm text-muted mt-0.5">{t('play.feedHelp')}</p>
+        </div>
+        <Link to="/discover" className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-ink min-h-11">{t('nav.discover')} <ArrowUpRight size={14} /></Link>
       </div>
       {/* Floating Tab Navigation Capsule with Auto-hide on Scroll */}
       <div

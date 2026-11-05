@@ -636,7 +636,9 @@ export default function Profile() {
   const handleSaveChanges = async (e) => {
     e.preventDefault();
     if (savingRef.current || isUploading) return;
-    if (studiedAtUp === null) { toast.error(t('profile.chooseMembership')); return; }
+    // In education setup onboarding, if user didn't choose, treat as general user (not UP) and proceed smoothly!
+    const effectiveStudiedAtUp = studiedAtUp === null && isEducationSetup ? false : studiedAtUp;
+    if (effectiveStudiedAtUp === null) { toast.error(t('profile.chooseMembership')); return; }
 
     // 📍 Validation ฝั่ง client — ถ้าเลือก "เคยศึกษาที่มหาวิทยาลัยพะเยา" ต้องเลือกครบทั้ง 3 ฟิลด์
     // (ฝั่ง server ตรวจซ้ำอีกชั้นใน functions/api/auth.js)
@@ -655,7 +657,7 @@ export default function Profile() {
       }
     }
 
-    const educationPayload = studiedAtUp
+    const educationPayload = effectiveStudiedAtUp
       ? { university: UP_UNIVERSITY_NAME, faculty: facultyValue, major: majorValue, year: admissionYear }
       : { university: null, faculty: null, major: null, year: null };
 
@@ -761,77 +763,85 @@ export default function Profile() {
 
   return (
     <div className="text-ink antialiased min-h-screen flex flex-col font-sans">
-      <main className="profile-v2 social-profile flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8 max-w-7xl">
-<BackButton fallback="/" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-soft bg-surface px-3 text-sm text-ink-soft hover:text-ink mb-3"><BackArrow size={16} /><span>{t('common.back')}</span></BackButton>
-        <div className="profile-layout grid gap-6">
+      <main className="profile-v2 social-profile flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-4 lg:py-8 max-w-7xl">
+<BackButton fallback="/" className="inline-flex min-h-9 sm:min-h-11 items-center gap-2 rounded-lg border border-line-soft bg-surface px-3 text-xs sm:text-sm text-ink-soft hover:text-ink mb-2 sm:mb-3"><BackArrow size={15} /><span>{t('common.back')}</span></BackButton>
+        <div className="profile-layout grid gap-3 sm:gap-6">
 
             <header className="profile-header relative text-ink">
-              <div className="profile-header-avatar relative shrink-0">
-                <div className="passport-avatar w-full h-full rounded-full overflow-hidden bg-surface">
-                  <Avatar name={displayUser?.username} src={displayUser?.avatar_url} size="lg" style={{ width: '100%', height: '100%' }} />
-                </div>
-                {displayUser?.role === 'admin' && (
-                  <div className="absolute -top-3 -right-2 text-amber-400 drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] rotate-[15deg]">
-                    <Crown size={32} fill="currentColor" strokeWidth={1.5} />
+              <div className="profile-hero flex items-center gap-3.5 sm:gap-5 w-full">
+                <div className="profile-header-avatar relative shrink-0">
+                  <div className="passport-avatar w-18 h-18 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full overflow-hidden bg-surface">
+                    <Avatar name={displayUser?.username} src={displayUser?.avatar_url} size="lg" style={{ width: '100%', height: '100%' }} />
                   </div>
+                  {displayUser?.role === 'admin' && (
+                    <div className="absolute -top-2 -right-1 text-amber-400 drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] rotate-[15deg]">
+                      <Crown size={22} className="sm:w-7 sm:h-7" fill="currentColor" strokeWidth={1.5} />
+                    </div>
+                  )}
+                </div>
+
+                <div className="profile-header-details min-w-0 flex-1 flex flex-col gap-1 sm:gap-1.5">
+                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-ink truncate">{displayUser?.username}</h1>
+                  {displayUser?.equipped_badge_id && (() => {
+                    const meta = displayUser.equipped_badge_meta || displayUser.equipped_badge;
+                    const rawTag = meta?.hashtag;
+                    const cleanTag = rawTag ? String(rawTag).trim().replace(/^#+/, '').trim() : '';
+                    const tag = cleanTag ? `#${cleanTag}` : '';
+                    const badgeTitle = t(`profile.badge.${displayUser.equipped_badge_id}`);
+                    const fullLabel = tag ? `${badgeTitle} · ${tag}` : badgeTitle;
+
+                    return (
+                      <div className="profile-equipped-badge flex max-w-full">
+                        <div
+                          title={fullLabel}
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-semibold max-w-full shadow-2xs"
+                        >
+                          <Award size={12} className="shrink-0 text-amber-500" />
+                          <span className="truncate">{fullLabel}</span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                  <div className="profile-header-counts flex flex-wrap items-center gap-x-2.5 sm:gap-x-4 text-xs sm:text-sm text-muted">
+                    <button type="button" className="cursor-pointer hover:underline hover:text-ink" onClick={() => handleOpenFollowList('followers')}><strong>{followersCount}</strong> {t('profile.followers')}</button>
+                    <span>·</span>
+                    <button type="button" className="cursor-pointer hover:underline hover:text-ink" onClick={() => handleOpenFollowList('following')}><strong>{followingCount}</strong> {t('profile.following')}</button>
+                    <span>·</span>
+                    <span className="inline-flex items-center gap-1"><strong className="text-ink">{totalLikes}</strong> {t('profile.totalLikes')}</span>
+                  </div>
+                </div>
+              </div>
+
+              {displayUser?.bio ? (
+                <p className="profile-bio text-xs sm:text-sm text-ink-soft leading-relaxed whitespace-pre-wrap">{displayUser.bio}</p>
+              ) : null}
+
+              <div className="profile-header-actions grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full">
+                {isOwnProfile && <button onClick={() => setIsEditOpen(true)} className="profile-edit-button play-button min-h-9 sm:min-h-11 text-xs sm:text-sm cursor-pointer justify-center">{t('profile.editProfile')}</button>}
+                <button type="button" onClick={() => setIsBadgesOpen(true)} className="profile-badge-button inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line-soft bg-surface px-3 text-xs sm:text-sm font-bold text-ink-soft hover:text-ink" aria-label={`${badges.length} / ${badgeStates.length} ${t('profile.badges')}`}><Award size={15} /><span>{t('profile.badges')}</span></button>
+                {!isOwnProfile && (
+                  <button
+                    onClick={handleToggleFollow}
+                    disabled={followPending}
+                    aria-pressed={isFollowing}
+                    className={`profile-follow min-h-9 sm:min-h-11 col-span-2 sm:col-auto ${isFollowing ? 'opinion-secondary' : 'play-button'} text-xs sm:text-sm justify-center`}
+                  >
+                    {isFollowing ? t('profile.unfollow') : t('profile.follow')}
+                  </button>
                 )}
               </div>
 
-              <div className="profile-header-info min-w-0">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-ink break-words">{displayUser?.username}</h1>
-              {displayUser?.equipped_badge_id && (() => {
-                const meta = displayUser.equipped_badge_meta || displayUser.equipped_badge;
-                const rawTag = meta?.hashtag;
-                const cleanTag = rawTag ? String(rawTag).trim().replace(/^#+/, '').trim() : '';
-                const tag = cleanTag ? `#${cleanTag}` : '';
-                const badgeTitle = t(`profile.badge.${displayUser.equipped_badge_id}`);
-                const fullLabel = tag ? `${badgeTitle} · ${tag}` : badgeTitle;
+              <section aria-label={t('profile.educationContext')} className="profile-education text-xs sm:text-sm leading-relaxed text-left text-ink-soft rounded-xl bg-surface/50 border border-line-soft p-2.5 sm:p-3 w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 sm:gap-y-1.5">
+                  {educationFields.map(([label, value]) => (
+                    <p key={label} className="break-words text-xs sm:text-sm">
+                      <strong className="text-ink">{label}:</strong> {value || '-'}
+                    </p>
+                  ))}
+                </div>
+              </section>
 
-                return (
-                  <div className="profile-equipped-badge flex max-w-full">
-                    <div
-                      title={fullLabel}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold max-w-full shadow-2xs"
-                    >
-                      <Award size={13} className="shrink-0 text-amber-500" />
-                      <span className="truncate">{fullLabel}</span>
-                    </div>
-                  </div>
-                );
-              })()}
-              {/* 📍 bio จาก DB จริงแล้ว (migrations/0003_profile_bio.sql) — โชว์ได้ทั้งโปรไฟล์ตัวเองและคนอื่น */}
-              {displayUser?.bio ? (
-                <p className="profile-bio text-sm text-ink-soft leading-relaxed whitespace-pre-wrap">{displayUser.bio}</p>
-              ) : null}
-
-              <div className="profile-header-actions flex flex-wrap items-center gap-3">
-              {isOwnProfile && <button onClick={() => setIsEditOpen(true)} className="profile-edit-button play-button min-h-11 text-sm cursor-pointer">{t('profile.editProfile')}</button>}
-              <button type="button" onClick={() => setIsBadgesOpen(true)} className="profile-badge-button inline-flex min-h-11 items-center gap-2 rounded-full border border-line-soft bg-surface px-3 text-sm font-bold text-ink-soft" aria-label={`${badges.length} / ${badgeStates.length} ${t('profile.badges')}`}><Award size={18} /><span>{t('profile.badges')}</span></button>
-              {!isOwnProfile && (
-                <button
-                  onClick={handleToggleFollow}
-                  disabled={followPending}
-                  aria-pressed={isFollowing}
-                  className={`profile-follow min-h-11 self-start ${isFollowing ? 'opinion-secondary' : 'play-button'}`}
-                >
-                  {isFollowing ? t('profile.unfollow') : t('profile.follow')}
-                </button>
-              )}
-              </div>
-              <div className="profile-header-counts flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-                <button type="button" className="min-h-11 cursor-pointer hover:underline hover:text-ink" onClick={() => handleOpenFollowList('followers')}><strong>{followersCount}</strong> {t('profile.followers')}</button>
-                <button type="button" className="min-h-11 cursor-pointer hover:underline hover:text-ink" onClick={() => handleOpenFollowList('following')}><strong>{followingCount}</strong> {t('profile.following')}</button>
-                <span className="inline-flex min-h-11 items-center gap-1"><strong className="text-ink">{totalLikes}</strong> {t('profile.totalLikes')}</span>
-              </div>
-              {
-                <section aria-label={t('profile.educationContext')} className="profile-education text-base leading-relaxed text-left text-ink-soft">
-                  <div className="space-y-2.5">
-                  {educationFields.map(([label, value]) => <p key={label} className="break-words"><strong className="text-ink">{label}:</strong> {value}</p>)}
-                  </div>
-                </section>
-              }
-              <p className="profile-header-joined text-xs text-muted">{t('profile.joined')} {joinedLabel}</p>
-            </div>
+              <p className="profile-header-joined text-[11px] sm:text-xs text-muted">{t('profile.joined')} {joinedLabel}</p>
             </header>
           <Modal open={isBadgesOpen} onClose={() => setIsBadgesOpen(false)} title={t('profile.badges')} maxWidth="max-w-2xl">
             <p className="text-sm text-muted mb-4">{t('profile.badgesFor', { name: displayUser?.username })}</p>

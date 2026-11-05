@@ -6,6 +6,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import { switchLanguage } from '../../i18n';
 import { navigationIsActive, usesEditorNavigation } from '../../lib/primaryNavigation';
+import { loginPath } from '../../lib/navigation';
 import NotificationMenu from './NotificationMenu';
 import SearchSuggestions from './SearchSuggestions';
 import { fetchTemplates, fetchHashtags } from '../../lib/api';
@@ -205,7 +206,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav aria-label={t('nav.primaryNavigation')} className="glass-nav site-navbar px-3 sm:px-5 py-3 flex items-center justify-between sticky top-0 z-50">
+    <nav aria-label={t('nav.primaryNavigation')} className="glass-nav site-navbar w-full inset-x-0 px-3 sm:px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 flex items-center justify-between sticky top-0 z-50">
       
       {/* ฝั่งซ้าย: โลโก้ และ ลิงก์เมนู */}
       <div className="flex items-center gap-3 min-w-0">
@@ -360,7 +361,7 @@ const Navbar = () => {
             </>
           ) : (
             <Link 
-              to="/login" 
+              to={loginPath(location.pathname === '/login' ? '/' : (location.pathname + location.search))} 
               aria-label={t('nav.login')}
               className="w-11 h-11 bg-surface rounded-full flex items-center justify-center text-ink-soft hover:bg-surface-glass hover:text-brand transition-colors cursor-pointer overflow-hidden shadow-sm border border-line-soft"
             >
