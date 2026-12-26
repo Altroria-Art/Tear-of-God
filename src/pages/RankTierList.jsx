@@ -4,6 +4,7 @@ import { ArrowLeft as BackArrow } from 'lucide-react';
 import TierLoader from '../components/ui/TierLoader';
 import DropZone from '../components/tier/DropZone';
 import { getInsertIndexFromZone, groupEditorItems } from '../lib/editor/editorBoard';
+import { resolveTierColor } from '../lib/editor/tiers';
 import EditorItem from '../components/tier/EditorItem';
 import AssignTierModal from '../components/tier/AssignTierModal';
 import EditorToolbar from '../components/tier/EditorToolbar';
@@ -586,7 +587,7 @@ const RankTierList = () => {
                   className={`w-14 sm:w-20 font-bold border-r border-line-soft px-2 ${tier.label.length > 2 ? 'text-sm' : 'text-xl'}`}
                 />
 
-                <DropZone topTier={index === 0} className="min-w-0 flex-1 p-2 sm:p-3 flex flex-wrap gap-2 items-center"
+                <DropZone topTier={index === 0} tierColor={resolveTierColor(tier.color, tier.label)} className="min-w-0 flex-1 p-2 sm:p-3 flex flex-wrap gap-2 items-center"
                   onDragOver={handleDragOver}
                   onDrop={(e) => handleDrop(e, tier.id)}
                 >

@@ -105,7 +105,7 @@ export default function PopularHashtags() {
               <ArrowLeftIcon className="h-5 w-5" />
             </BackButton>
             <div className="min-w-0">
-              <h1 className="text-3xl font-extrabold tracking-tight text-ink">{t('discover.popularHashtags')}</h1>
+              <h1 className="text-3xl font-extrabold text-ink">{t('discover.popularHashtags')}</h1>
               <p className="text-sm text-muted">{total.toLocaleString()} {t('common.hashtags')}</p>
             </div>
           </div>

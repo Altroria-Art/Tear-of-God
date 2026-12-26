@@ -44,7 +44,7 @@ export default function TemplateExpandedCard({ template, onUse, inSavedView = fa
   return (
     <article className="social-card bg-surface border border-line-soft rounded-[20px] p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between h-full">
       {/* Top Header: Creator & Actions */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
+      <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           {creatorId ? (
             <Link to={`/profile/${encodeURIComponent(creatorId)}`} className="shrink-0 group">
@@ -74,7 +74,7 @@ export default function TemplateExpandedCard({ template, onUse, inSavedView = fa
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <BookmarkButton template={template} inSavedView={inSavedView} />
           <button
             type="button"
@@ -129,12 +129,7 @@ export default function TemplateExpandedCard({ template, onUse, inSavedView = fa
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          {hasCommunity ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-1 text-[11px] font-bold text-brand">
-              <Users size={13} />
-              {t('discover.boards.people', { count: participantCount })}
-            </span>
-          ) : (
+          {!hasCommunity && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line-soft bg-surface-glass px-2.5 py-1 text-[11px] font-medium text-muted">
               {t('discover.boards.noRanking', 'No rankings yet')}
             </span>

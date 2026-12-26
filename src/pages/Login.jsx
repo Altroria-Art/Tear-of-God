@@ -158,7 +158,7 @@ export default function Login() {
         
         {/* MOBILE VISUAL HEADER (Below md) */}
         <div className="auth-book-mobile-head lg:hidden flex flex-col items-center justify-center text-center p-4 bg-ink text-canvas">
-          <h2 className="text-2xl font-display font-black text-canvas uppercase tracking-tight leading-none mb-2">
+          <h2 className="text-2xl font-display font-black text-canvas uppercase leading-none mb-2">
             {isRegister ? t('auth.joinTheClub') : t('auth.memberAccess')}
           </h2>
           <RipMark className="h-4 w-24 text-pop-violet mb-4" />
@@ -176,7 +176,7 @@ export default function Login() {
         >
           <div className="mb-5">
             <p className="club-serial text-muted mb-2">TEAR OF GOD / {t('auth.memberAccess').toUpperCase()}</p>
-            <h1 className="font-display text-4xl font-black uppercase leading-none tracking-tight text-ink">
+            <h1 className="font-display text-4xl font-black uppercase leading-none text-ink">
               {t('auth.clubWelcomeTitle')}
             </h1>
             <p className="mt-2 text-sm text-ink-soft">{t('auth.loginSubtitle')}</p>
@@ -222,7 +222,7 @@ export default function Login() {
         >
           <div className="mb-5">
             <p className="club-serial text-muted mb-2">TEAR OF GOD / {t('auth.newMember').toUpperCase()}</p>
-            <h1 className="font-display text-4xl font-black uppercase leading-none tracking-tight text-ink">
+            <h1 className="font-display text-4xl font-black uppercase leading-none text-ink">
               {t('auth.clubJoinTitle')}
             </h1>
             <p className="mt-2 text-sm text-ink-soft">{t('auth.quickTimeSubtitle')}</p>
