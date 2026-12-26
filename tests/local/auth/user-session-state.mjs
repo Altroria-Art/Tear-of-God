@@ -47,9 +47,10 @@ try {
     Object.defineProperty(event, 'key', { value: 'tog-auth-change' });
     window.dispatchEvent(event);
   };
+  window.__togSession = fetch('/api/auth'); // index.html asks before the app code arrives
   let state = render();
   const cleanups = hooks.effects.map(effect => effect());
-  assert.equal(requests.length, 1);
+  assert.equal(requests.length, 1, 'startup reuses the request index.html already sent');
   state.login({ id: 'new-login' });
   await respond(0, { id: 'old-session' });
   assert.equal(render().currentUser.id, 'new-login', 'late initial restoration cannot overwrite login');

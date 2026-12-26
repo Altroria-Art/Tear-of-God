@@ -3,3 +3,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   X-Frame-Options: SAMEORIGIN
+
+# ชื่อไฟล์ใน assets เปลี่ยนทุกครั้งที่โค้ดเปลี่ยน จึงเก็บไว้ในเครื่องผู้ใช้ได้
+/assets/*
+  Cache-Control: public, max-age=86400

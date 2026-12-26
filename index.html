@@ -38,11 +38,20 @@
             document.documentElement.classList.remove('light');
           }
         } catch (e) {}
+        // ถามสถานะล็อกอินทันที UserContext รับคำตอบนี้ไปใช้ต่อ (จำนวน request เท่าเดิม)
+        window.__togSession = fetch('/api/auth', { credentials: 'same-origin', cache: 'no-store' });
+        window.__togSession.catch(function() {});
       })();
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <script>if (document.documentElement.classList.contains('light')) document.body.classList.add('light-theme');</script>
+    <div id="root">
+      <!-- เห็นทันทีระหว่างรอ JavaScript; React แทนที่ตอนวาดครั้งแรก -->
+      <div style="min-height:100vh;display:grid;place-content:center">
+        <div class="tier-loader"><span class="brand-wordmark text-2xl">Tear of God</span><div aria-hidden="true" class="tier-loader-bars"><i></i><i></i><i></i></div></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
