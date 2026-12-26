@@ -4,7 +4,7 @@
 // รวม hashtag ทั้งหมดจาก templates.hashtags (คอลัมน์ CSV) ด้วย recursive CTE เดียว
 // นับจำนวน distinct templates ที่มี tag นั้น (content_count = จำนวน templates ที่ติดแท็ก)
 // ใช้ bound params ตายตัว 3 ตัว (q, limit, offset) ไม่ว่าจะมี template กี่แถวก็ตาม
-// (ดู docs/feature-discover-view-all-pages.md §6 เรื่องลิมิต 100 bound params ของ D1)
+// (ดู docs/features/feature-discover-view-all-pages.md §6 เรื่องลิมิต 100 bound params ของ D1)
 // ==========================================
 import { internalErrorResponse } from '../lib/request-guard.js';
 
@@ -132,7 +132,7 @@ async function queryHashtags(context) {
 
     // 📍 เดิม query นี้รัน recursive CTE เดียวกันซ้ำ 2 รอบ (rows + total แยกกันคนละ statement) —
     // วัดจริงจาก D1 trace: ~874 rows/request (457+417) ทั้งที่ควรรันแค่ครั้งเดียว (ดู
-    // docs/row-read-optimization-plan.md §5/§8, C5) ใช้ COUNT(*) OVER() ให้ total ติดมากับ
+    // docs/plans/row-read-optimization-plan.md §5/§8, C5) ใช้ COUNT(*) OVER() ให้ total ติดมากับ
     // แต่ละแถวของหน้าที่ขอแทน — รันซ้ำ CTE ก็ต่อเมื่อหน้าที่ขอไม่มีแถวเหลือ (เช่น page เกิน
     // ขอบเขตหลัง filter เปลี่ยน) ซึ่งเป็นกรณีหายากเท่านั้น
     const { results: rows } = await db.prepare(`
@@ -158,7 +158,7 @@ async function queryHashtags(context) {
     // จาก templates.hashtags แบบ live: ลบ/สร้าง template แล้วต้องไม่ให้หน้า hashtag ค้างเกิน
     // 30s (เดิม browse q ว่าง cache 300s — หลังลบ template count/แท็กเก่าค้าง 5 นาที จึงลดเหลือ
     // 30s ซึ่งเท่ากับ search/suggest อยู่แล้ว; ดู docs/hashtag-catalog-cache-staleness-plan.md)
-    // (เหตุผล TTL สั้นเดิม + การตัด SWR ดู docs/discover-template-view-refresh-and-tracking-plan.md)
+    // (เหตุผล TTL สั้นเดิม + การตัด SWR ดู docs/plans/discover-template-view-refresh-and-tracking-plan.md)
     return Response.json(
       {
         success: true,

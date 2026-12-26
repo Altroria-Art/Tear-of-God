@@ -1,6 +1,6 @@
 // หน้าที่: ป้ายแฮชแท็กพร้อมจำนวน
 import { Link } from 'react-router-dom';
-import { formatCount } from '../../lib/format';
+import { formatCount } from '../../lib/utils/format';
 
 export default function HashtagPill({ tag, count }) {
   const cleanTag = tag.replace('#', '');

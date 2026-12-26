@@ -1,5 +1,5 @@
 -- Additive only (no DROP) — safe to run against production.
--- Fixes the dominant row-read problem found in docs/row-read-optimization-plan.md: the feed list
+-- Fixes the dominant row-read problem found in docs/plans/row-read-optimization-plan.md: the feed list
 -- query (functions/api/rankings.js) had no index to back any of its ORDER BY paths, so every list
 -- request did a full table scan + temp-sort before LIMIT was applied. Measured via the D1
 -- observability trace at ~2,718 rows read to return 5 posts; confirmed via EXPLAIN QUERY PLAN that

@@ -1,7 +1,7 @@
 // หน้าที่: กั้นหน้าที่ต้องล็อกอิน
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
-import { loginPath } from '../../lib/navigation';
+import { loginPath } from '../../lib/utils/navigation';
 
 export default function RequireAuth() {
   const { currentUser } = useUser();

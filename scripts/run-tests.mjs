@@ -1,18 +1,18 @@
 // หน้าที่: รันเทสใน tests/local ทั้งหมดด้วยคำสั่งเดียว (npm test) บนฐานข้อมูลจำลองในเครื่อง ไม่แตะ Cloudflare จริง
 // ใช้: npm test            รันทั้งหมด
-//      npm test -- auth    รันเฉพาะไฟล์ที่ชื่อมีคำว่า auth
+//      npm test -- auth    รันเฉพาะหมวดหรือไฟล์ที่ path มีคำว่า auth
+// เทสที่ต้องเตรียมเบราว์เซอร์หรือข้อมูลเองอยู่ใน tests/manual และไม่ถูกรัน
 import { spawn, spawnSync } from 'node:child_process';
 import { readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-// ต้องเตรียมเบราว์เซอร์ เซิร์ฟเวอร์ หรือไฟล์ข้อมูลเองก่อน จึงรันแยก
-const MANUAL = /browser|real-flow|rehearsal|fixture-server|production-quota-readiness/;
 const TIMEOUT_MS = 120_000;
 
 const filter = process.argv[2] || '';
-const tests = (await readdir(new URL('../tests/local/', import.meta.url)))
-  .filter((name) => name.endsWith('.mjs') && !MANUAL.test(name) && name.includes(filter))
+const tests = (await readdir(new URL('../tests/local/', import.meta.url), { recursive: true }))
+  .map((name) => name.replaceAll('\\', '/'))
+  .filter((name) => name.endsWith('.mjs') && !name.startsWith('helpers/') && !name.split('/').at(-1).startsWith('.') && name.includes(filter))
   .sort();
 if (!tests.length) {
   console.error(`No test matches "${filter}"`);

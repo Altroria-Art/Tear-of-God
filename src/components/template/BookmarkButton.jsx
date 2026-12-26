@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../context/UserContext';
 import { useBookmarks } from '../../context/BookmarkContext';
-import { loginPath } from '../../lib/navigation';
+import { loginPath } from '../../lib/utils/navigation';
 
 export default function BookmarkButton({ template, className, children, onRequireAuth, inSavedView = false, showLabel = false }) {
   const { t } = useTranslation();

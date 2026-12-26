@@ -35,6 +35,7 @@ export async function mountPage(file, api, router = {}) {
     '../lib/api': apiNames.map(name => `export const ${name}=(...args)=>globalThis.__pageHarness.api.${name}(...args);`).join('\n'),
     '../lib/analytics': `export const trackEvent=()=>{};`,
     '../i18n': `export default {language:'en',t:key=>key};`,
+    '../../i18n': `export default {language:'en',t:key=>key};`,
     'lucide-react': [...new Set(icons)].map(name => `export const ${name}='test-icon-${name}';`).join('\n'),
   };
   const result = await build({ entryPoints: [file], bundle: true, format: 'esm', platform: 'node', packages: 'external', jsx: 'automatic', write: false,

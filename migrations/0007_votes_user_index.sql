@@ -1,6 +1,6 @@
 -- Additive only (no DROP) — safe to run against production.
 --
--- Discovered while verifying the row-read fix in production (docs/row-read-optimization-plan.md
+-- Discovered while verifying the row-read fix in production (docs/plans/row-read-optimization-plan.md
 -- §15): `schema.sql` has defined `idx_votes_user_id ON votes(user_id, vote_type)` since before this
 -- work started, but it was never shipped to production via any migration file — production's
 -- `votes` table only had `idx_votes_ranking_id` and its two implicit PK/UNIQUE indexes. This is

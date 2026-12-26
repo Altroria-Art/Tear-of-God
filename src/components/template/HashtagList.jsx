@@ -1,6 +1,6 @@
 // หน้าที่: แฮชแท็กของหัวข้อแบบกดได้
 import { Link } from 'react-router-dom';
-import { parseHashtags } from '../../lib/hashtags';
+import { parseHashtags } from '../../lib/utils/hashtags';
 
 // 📍 แสดง hashtag ของ source template เป็นลิงก์ pill — ใช้ UI เดียวกับ PostDetail/HomeFeed
 // (อ่านจาก templates.hashtags เท่านั้น ไม่ใช่จาก rankings.hashtags ที่คนอื่นเพิ่มทีหลัง)

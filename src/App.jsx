@@ -14,7 +14,7 @@ import MobileBottomNav from './components/layout/MobileBottomNav';
 import SkipLink from './components/layout/SkipLink';
 import AnalyticsTracker from './components/analytics/AnalyticsTracker';
 import RequireAuth from './components/auth/RequireAuth';
-import { preloadableImport } from './lib/preloadableImport';
+import { preloadableImport } from './lib/utils/preloadableImport';
 
 // 📍 Lazy-load ตามหน้า (code-splitting) — แยก bundle ใหญ่ (หน้าแรกที่ใช้บ่อยโหลดก่อน,
 // หน้าที่ไม่ใช่หน้าแรกค่อยโหลดเมื่อเข้า) ลดขนาด initial JS (ดู bundle warning จาก build)

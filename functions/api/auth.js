@@ -1,5 +1,5 @@
 // หน้าที่: สมัคร ล็อกอิน ออกจากระบบ รีเซ็ตรหัส Google และแก้โปรไฟล์ (/api/auth)
-import { UP_UNIVERSITY_NAME, getFacultyByName, isValidAdmissionYear } from '../../src/lib/university.js';
+import { UP_UNIVERSITY_NAME, getFacultyByName, isValidAdmissionYear } from '../../src/lib/profile/university.js';
 import { firebaseConfig } from '../../src/lib/firebaseConfig.js';
 import { PROFILE_FIELDS, hashPassword, verifyPassword, allowAuthAttempt, createSession, sessionCookie, sessionToken, digest, randomToken } from '../lib/session.js';
 import { INPUT_LIMITS, assertString, clientAddress, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';

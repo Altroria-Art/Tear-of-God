@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useUser } from '../context/UserContext';
 import { useBookmarks } from '../context/BookmarkContext';
 import { fetchTemplates, fetchHashtags, fetchDiscoverBoards } from '../lib/api';
-import { loginPath } from '../lib/navigation';
+import { loginPath } from '../lib/utils/navigation';
 import TemplateExpandedCard from '../components/template/TemplateExpandedCard';
 import Pagination from '../components/ui/Pagination';
 import TearMascot from '../components/ui/TearMascot';

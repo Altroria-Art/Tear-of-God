@@ -8,13 +8,13 @@ import { useTranslation } from 'react-i18next'
 import { useToast } from '../components/ui/Toast'
 import TierRow from '../components/feed/TierRow'
 import TierLabel from '../components/tier/TierLabel'
-import ShareExportModal from '../components/ui/ShareExportModal'
+import ShareExportModal from '../components/share/ShareExportModal'
 import CommunityAvgExportPreview from '../components/feed/CommunityAvgExportPreview'
 import { fetchTemplateParticipants, fetchTemplate } from '../lib/api'
-import { FACULTIES, getMajorsForFaculty, getAdmissionYears, getFacultyByName, isValidAdmissionYear } from '../lib/university'
+import { FACULTIES, getMajorsForFaculty, getAdmissionYears, getFacultyByName, isValidAdmissionYear } from '../lib/profile/university'
 import { ArrowLeftIcon, AlertTriangleIcon } from '../components/ui/Icons'
 import Avatar from '../components/ui/Avatar'
-import { buildCommunityExcelWorkbook } from '../lib/communityExcelExport'
+import { buildCommunityExcelWorkbook } from '../lib/export/communityExcelExport'
 
 const EMPTY_TIERS = []
 

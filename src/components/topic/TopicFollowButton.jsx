@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../context/UserContext';
 import { fetchTopicFollow, toggleTopicFollow } from '../../lib/api';
-import { loginPath } from '../../lib/navigation';
+import { loginPath } from '../../lib/utils/navigation';
 import { useToast } from '../ui/Toast';
 
 function canonicalKey(topicType, topicKey) {

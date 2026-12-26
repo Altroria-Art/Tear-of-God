@@ -1,5 +1,5 @@
 // หน้าที่: แอดมินจัดการรายงาน
-import { formatHashtags } from '../../lib/hashtags';
+import { formatHashtags } from '../../lib/utils/hashtags';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Trash2, Flag, ExternalLink } from 'lucide-react';
@@ -9,7 +9,7 @@ import { fetchAdminReports, setReportStatus, deleteReportedContent } from '../..
 import Pagination from '../../components/ui/Pagination';
 import TableScroller from '../../components/ui/TableScroller';
 import DeleteConfirmation from '../../components/ui/DeleteConfirmation';
-import { timeAgo } from '../../lib/format';
+import { timeAgo } from '../../lib/utils/format';
 import Modal from '../../components/ui/Modal';
 import { useTranslation } from 'react-i18next';
 

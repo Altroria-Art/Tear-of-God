@@ -82,7 +82,7 @@ async function queryTemplates(context) {
       if (hashtag) {
         // แมตช์แท็กแบบเป๊ะ (ไม่ใช่ substring) — ลบ '#' ออกจากทั้งสองฝั่ง (ข้อมูลเก่าเก็บ '#anime'
         // ข้อมูลที่เขียนมาใหม่อาจเก็บ 'anime' ได้) แล้วห่อทั้งสองฝั่งด้วย ',' ค้นหา ',tag,' — กัน
-        // ปัญหา LIKE '%tag%' ที่ 'Pop' จะไปแมตช์ '#TPop' ด้วย (ดู docs/feature-discover-view-all-pages.md §4)
+        // ปัญหา LIKE '%tag%' ที่ 'Pop' จะไปแมตช์ '#TPop' ด้วย (ดู docs/features/feature-discover-view-all-pages.md §4)
         // และทำให้ count จาก /api/hashtags กับ list นี้ใช้ source/filter เดียวกันเสมอ
         whereSql += ` AND EXISTS (SELECT 1 FROM template_hashtags th WHERE th.template_id = t.id AND th.hashtag = lower(trim(ltrim(trim(?), '#'))))`;
         whereParams.push(hashtag);
@@ -120,7 +120,7 @@ async function queryTemplates(context) {
       }
 
       // เรียงตามเลขจริง (live_uses/live_views) ไม่ใช่คอลัมน์ที่ seed ไว้ — ไม่งั้นลำดับการ์ด
-      // จะไม่ตรงกับตัวเลขที่โชว์ (ดู docs/discover-template-uses-views-fix-plan.md)
+      // จะไม่ตรงกับตัวเลขที่โชว์ (ดู docs/plans/discover-template-uses-views-fix-plan.md)
       let orderSql = ` ORDER BY live_uses DESC, t.created_at DESC, t.id DESC`;
       if (sort === 'recent') orderSql = ` ORDER BY t.created_at DESC, t.id DESC`;
       else if (sort === 'views') orderSql = ` ORDER BY live_views DESC, live_uses DESC, t.id DESC`;
@@ -216,10 +216,10 @@ async function queryTemplates(context) {
 
       // The middleware marks authenticated responses private/no-store because is_saved is personal.
       // Guest responses may be cached at the edge with Vary: Cookie.
-      // ได้ปลอดภัย (ดู docs/row-read-optimization-plan.md §6/§8) แต่ max-age เดิม 60s บวก
+      // ได้ปลอดภัย (ดู docs/plans/row-read-optimization-plan.md §6/§8) แต่ max-age เดิม 60s บวก
       // stale-while-revalidate=300s ทำให้ browser ค้าง response เก่าได้นานสุด ~360s — เคยเป็นบั๊กจริง:
       // Discover ยังโชว์ Views เก่าหลังกลับมาจากหน้า Template Detail ที่เพิ่งนับ view ไปแล้ว
-      // (ดู docs/discover-template-view-refresh-and-tracking-plan.md) ตัด stale-while-revalidate
+      // (ดู docs/plans/discover-template-view-refresh-and-tracking-plan.md) ตัด stale-while-revalidate
       // ทิ้งไปเลยเพราะมันคือตัวยืดหน้าต่างค้าง ไม่ใช่แค่ลด max-age เฉยๆ — เหลือ cache สั้นๆ 10s
       // พอดูดซับ burst ตอนสลับ Discover↔Detail เร็วๆ แต่ไม่ค้างนานเกินไป
       return Response.json(
@@ -271,7 +271,7 @@ async function queryTemplates(context) {
     // (pre-fill) ซึ่งอ่านแค่ title/description/tiers/template_items — ไม่เคยอ่าน
     // community_average เลย แต่โหมดเต็ม (TemplateDetailPage) ต้องคำนวณฮิสโตแกรมทุกครั้ง
     // วัดจริงจาก D1 trace: histogram query กิน ~292 rows/request เฉลี่ย (ดู
-    // docs/row-read-optimization-plan.md §5/§8, C6) — โหมดย่อข้ามการคำนวณนี้ไปทั้งหมด
+    // docs/plans/row-read-optimization-plan.md §5/§8, C6) — โหมดย่อข้ามการคำนวณนี้ไปทั้งหมด
     const light = url.searchParams.get('fields') === 'meta';
 
     const { results: templateItems } = await db.prepare(
@@ -293,7 +293,7 @@ async function queryTemplates(context) {
     const lastRanked = statsRows[0]?.latest || null;
 
     // views นับสดจาก template_views เสมอ — ไม่อ่าน templates.view_count ตรงๆ เพราะเป็นแค่
-    // mirror counter ที่ drift ได้ (ดู docs/discover-template-uses-views-fix-plan.md)
+    // mirror counter ที่ drift ได้ (ดู docs/plans/discover-template-uses-views-fix-plan.md)
     const { results: viewRows } = await db.prepare(
       `SELECT COUNT(*) as n FROM template_views WHERE template_id = ?`
     ).bind(templateId).all();

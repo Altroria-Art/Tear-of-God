@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next';
 import Avatar from '../ui/Avatar';
 import BookmarkButton from './BookmarkButton';
 import TierRow from '../feed/TierRow';
-import { buildTierRows } from '../../lib/tiers';
-import { buildDiscoverCommunityBoard } from '../../lib/discoverCommunityBoard';
-import { formatCount } from '../../lib/format';
-import { shareUrl } from '../../lib/share';
-import ShareExportModal from '../ui/ShareExportModal';
+import { buildTierRows } from '../../lib/editor/tiers';
+import { buildDiscoverCommunityBoard } from '../../lib/community/discoverCommunityBoard';
+import { formatCount } from '../../lib/utils/format';
+import { shareUrl } from '../../lib/export/share';
+import ShareExportModal from '../share/ShareExportModal';
 
 export default function TemplateExpandedCard({ template, onUse, inSavedView = false }) {
   const { t } = useTranslation();

@@ -3,24 +3,24 @@ import BackButton from '../components/ui/BackButton';
 import { ArrowLeft as BackArrow } from 'lucide-react';
 import TierLoader from '../components/ui/TierLoader';
 import DropZone from '../components/tier/DropZone';
-import { getInsertIndexFromZone, groupEditorItems } from '../lib/editorBoard';
+import { getInsertIndexFromZone, groupEditorItems } from '../lib/editor/editorBoard';
 import EditorItem from '../components/tier/EditorItem';
 import AssignTierModal from '../components/tier/AssignTierModal';
 import EditorToolbar from '../components/tier/EditorToolbar';
-import { loginPath } from '../lib/navigation';
-import { CAMPUS_HASHTAG_SUGGESTIONS as STANDARD_HASHTAGS } from '../lib/hashtags';
+import { loginPath } from '../lib/utils/navigation';
+import { CAMPUS_HASHTAG_SUGGESTIONS as STANDARD_HASHTAGS } from '../lib/utils/hashtags';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Shuffle, ArrowDownAZ, Hash, Swords, Clock } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { useToast } from '../components/ui/Toast';
 import { fetchTemplate, createRanking, submitDuel } from '../lib/api';
-import { markLastPublished } from '../lib/lastPublished';
-import useDragAutoScroll from '../lib/useDragAutoScroll';
+import { markLastPublished } from '../lib/refresh/lastPublished';
+import useDragAutoScroll from '../lib/editor/useDragAutoScroll';
 import TierLabel from '../components/tier/TierLabel';
 import { useTranslation } from 'react-i18next';
-import { formatRemainingCooldown } from '../lib/format';
-import useCooldown from '../lib/useCooldown';
+import { formatRemainingCooldown } from '../lib/utils/format';
+import useCooldown from '../lib/editor/useCooldown';
 
 const DEFAULT_TIERS = [
   { id: 't1', label: 'S', color: '#f87171' },
@@ -156,7 +156,7 @@ const RankTierList = () => {
   const handleDragStart = (e, itemId) => {
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('itemId', itemId);
-    beginDrag(); // 📍 auto-scroll ขอบจอระหว่างลาก (src/lib/useDragAutoScroll.js)
+    beginDrag(); // 📍 auto-scroll ขอบจอระหว่างลาก (src/lib/editor/useDragAutoScroll.js)
   };
 
   const handleDragOver = (e) => {
@@ -259,7 +259,7 @@ const RankTierList = () => {
     if (selectedHashtags.length === 0) return toast.warning(t('rank.warnHashtag'));
 
     // 📍 [ใหม่]: ห้าม publish ถ้ายังมีไอเทมค้างใน Unranked Pool — เดิมไอเทมที่ยังไม่จัด
-    // tier จะโดน drop เงียบๆ ไม่ถูกบันทึกลง ranking_items (ดู docs/tier-list-empty-tier-and-publish-validation-plan.md)
+    // tier จะโดน drop เงียบๆ ไม่ถูกบันทึกลง ranking_items (ดู docs/plans/tier-list-empty-tier-and-publish-validation-plan.md)
     const unrankedItems = items.filter(item => item.tierId === null);
     if (unrankedItems.length > 0) {
       const names = unrankedItems.slice(0, 3).map(i => i.content).join(', ');

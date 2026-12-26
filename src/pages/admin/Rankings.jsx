@@ -12,8 +12,8 @@ import Modal from '../../components/ui/Modal';
 import HashtagCell from '../../components/admin/HashtagCell';
 import TierLabel from '../../components/tier/TierLabel';
 import Avatar from '../../components/ui/Avatar';
-import { buildTierRows } from '../../lib/tiers';
-import { timeAgo } from '../../lib/format';
+import { buildTierRows } from '../../lib/editor/tiers';
+import { timeAgo } from '../../lib/utils/format';
 import { useTranslation } from 'react-i18next';
 
 const PAGE_LIMIT = 20;

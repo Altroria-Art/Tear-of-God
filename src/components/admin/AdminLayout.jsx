@@ -6,7 +6,7 @@ import { useUser } from '../../context/UserContext';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../ui/Toast';
 import { fetchAdminPendingCount } from '../../lib/api';
-import { createPollActivity, watchPollActivity } from '../../lib/pollActivity';
+import { createPollActivity, watchPollActivity } from '../../lib/refresh/pollActivity';
 
 const NAV_ITEMS = [
   { to: '/admin', labelKey: 'admin.dashboard', icon: LayoutDashboard, end: true },

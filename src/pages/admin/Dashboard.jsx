@@ -1,5 +1,5 @@
 // หน้าที่: แดชบอร์ดแอดมิน
-import { formatHashtags } from '../../lib/hashtags';
+import { formatHashtags } from '../../lib/utils/hashtags';
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import {
@@ -28,7 +28,7 @@ import { fetchAdminStats, fetchAdminAnalytics, fetchAdminReports, setReportStatu
 import { useToast } from '../../components/ui/Toast';
 import Avatar from '../../components/ui/Avatar';
 import Modal from '../../components/ui/Modal';
-import { timeAgo } from '../../lib/format';
+import { timeAgo } from '../../lib/utils/format';
 import { useTranslation } from 'react-i18next';
 
 export default function Dashboard() {

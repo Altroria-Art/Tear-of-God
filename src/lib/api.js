@@ -1,7 +1,7 @@
 // หน้าที่: ฟังก์ชันเรียก API ทุกตัวของหน้าเว็บ แบ่งเป็นส่วนตามเรื่อง
 import i18n from '../i18n';
-import { createTemplateViewSessionGuard } from './templateViewSession';
-import { beginDataChange } from './liveRefresh';
+import { createTemplateViewSessionGuard } from './refresh/templateViewSession';
+import { beginDataChange } from './refresh/liveRefresh';
 import { localizeApiResult } from './apiMessages';
 import { trackEvent } from './analytics';
 
@@ -25,7 +25,7 @@ async function apiFetch(url, { expireSession = !url.startsWith('/api/auth'), ...
   }
 }
 
-// 📍 In-flight GET dedup — ดู docs/row-read-optimization-plan.md §4/§8: จาก trace จริงพบว่า
+// 📍 In-flight GET dedup — ดู docs/plans/row-read-optimization-plan.md §4/§8: จาก trace จริงพบว่า
 // URL เดียวกันถูกยิงซ้ำติดกันภายใน 2-3 วินาที 92 ครั้งจาก 855 request (เสีย 556,992 rows)
 // ถ้ามี request เดียวกันค้างอยู่ (ยังไม่ resolve) ให้ใช้ promise เดิมแทนการยิง fetch ใหม่ซ้ำ —
 // แก้ปัญหาได้ไม่ว่าสาเหตุต้นตอจะมาจากอะไร (context re-render, effect รีรัน, remount ฯลฯ)
@@ -55,7 +55,7 @@ async function getJSON(url, options = {}) {
 }
 
 // 📍 View counts we know first-hand from our own POST /api/templates (recordTemplateView).
-// GET /api/templates is cacheable (docs/discover-template-view-refresh-and-tracking-plan.md) —
+// GET /api/templates is cacheable (docs/plans/discover-template-view-refresh-and-tracking-plan.md) —
 // right after this tab records a view, a browser-cached list response can still report the
 // pre-view number, which is exactly the "Discover shows stale Views" bug. We remember the
 // authoritative count the server just handed back and merge it over any list response that is
@@ -554,7 +554,7 @@ export async function createComment({ ranking_id, user_id, content, parentId }) 
 // ==========================================
 
 // 📍 light=true = โหมด ?fields=meta (ข้าม community_average) ใช้เมื่อต้องการแค่
-// title/description/tiers/template_items — ดู docs/row-read-optimization-plan.md §5/§8, C6
+// title/description/tiers/template_items — ดู docs/plans/row-read-optimization-plan.md §5/§8, C6
 // period: { days } หรือ { from, to } — กรอง Community Average ตามช่วงเวลา popularity
 export async function fetchTemplate(templateId, { light = false, period = null } = {}) {
   try {
@@ -650,7 +650,7 @@ export async function recordTemplateView(templateId, userId) {
     });
     // จำเลข views ล่าสุดที่เพิ่งได้จาก server ไว้ ให้ fetchTemplates() หน้า Discover เอาไป
     // merge ทับ response ที่อาจโดน browser cache ค้าง (ดู
-    // docs/discover-template-view-refresh-and-tracking-plan.md)
+    // docs/plans/discover-template-view-refresh-and-tracking-plan.md)
     rememberViewCount(templateId, json?.views);
     return json;
   } catch (error) {

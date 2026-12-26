@@ -4,7 +4,7 @@ import TopicRankActions from '../components/template/TopicRankActions';
 import { useState, useEffect, useRef } from 'react'
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom'
 import { Download, Flag, Trash2, Swords } from 'lucide-react'
-import { loginPath } from '../lib/navigation'
+import { loginPath } from '../lib/utils/navigation'
 import ActionButton from '../components/feed/ActionButton'
 import TierRow from '../components/feed/TierRow'
 import AboutTemplateCard from '../components/post/AboutTemplateCard'
@@ -13,18 +13,18 @@ import Avatar from '../components/ui/Avatar'
 import { ArrowLeftIcon, CommentIcon, ShareIcon, ThumbsDownIcon, ThumbsUpIcon } from '../components/ui/Icons'
 import { useUser } from '../context/UserContext'
 import { useToast } from '../components/ui/Toast'
-import ShareExportModal from '../components/ui/ShareExportModal'
-import ExportCard from '../components/ui/ExportCard'
+import ShareExportModal from '../components/share/ShareExportModal'
+import ExportCard from '../components/share/ExportCard'
 import UserFollowButton from '../components/user/UserFollowButton'
 import Modal from '../components/ui/Modal'
 
 // 📍 นำเข้า createComment มาใช้งาน
 import { fetchRanking, fetchComments, createComment, deleteComment, voteRanking, fetchTemplate, reportPost, reportComment, deleteRanking, deleteAdminRanking } from '../lib/api'
-import useLiveRefresh from '../lib/useLiveRefresh'
-import { buildTierRows } from '../lib/tiers'
-import { createPendingGuard } from '../lib/pendingGuard'
-import { formatDbDate } from '../lib/format'
-import { shareUrl } from '../lib/share'
+import useLiveRefresh from '../lib/refresh/useLiveRefresh'
+import { buildTierRows } from '../lib/editor/tiers'
+import { createPendingGuard } from '../lib/utils/pendingGuard'
+import { formatDbDate } from '../lib/utils/format'
+import { shareUrl } from '../lib/export/share'
 import { useTranslation } from 'react-i18next'
 
 export default function PostDetail() {
@@ -172,7 +172,7 @@ function PostDetailContent() {
   }, [post?.templateId])
 
   // state machine: ส่ง "สถานะปลายทาง" ไปหา API เสมอ ไม่ใช่ action —
-  // กด like ซ้ำตอน like อยู่แล้ว = ยกเลิกโหวต (null) ดู docs/feature-like-dislike-voting.md §4
+  // กด like ซ้ำตอน like อยู่แล้ว = ยกเลิกโหวต (null) ดู docs/features/feature-like-dislike-voting.md §4
   // M4-C1: acquire ก่อน optimistic mutation ใดๆ — คลิกที่ถูก block ไม่มี request/toggle/rollback
   const handleVote = async (type) => {
     if (!currentUser) {

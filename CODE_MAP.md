@@ -32,7 +32,7 @@
 | ดวลรสนิยม | `pages/DuelResultPage.jsx` | `api/duels.js`, `lib/similarity.js` |
 | แจ้งเตือน | `components/layout/NotificationMenu.jsx` | `api/notifications.js`, `lib/notifications.js` |
 | หลังบ้าน (แอดมิน) | `pages/admin/`, `components/admin/` | `api/admin/` |
-| อัปโหลดรูป | `lib/avatarUpload.js` | `api/upload.js` |
+| อัปโหลดรูป | `lib/profile/avatarUpload.js` | `api/upload.js` |
 | สถิติการใช้งาน | `lib/analytics.js`, `components/analytics/` | `api/analytics.js`, `api/admin/index.js` |
 | ข้อความไทย/อังกฤษ | `locales/th.json`, `locales/en.json` | |
 | สีและหน้าตารวม | `index.css` (บล็อก `@theme`) | |
@@ -46,13 +46,15 @@
 | `workers/notification-cleanup/` | Worker แยก ตั้งเวลาลบแจ้งเตือนที่อ่านแล้ว |
 | `schema.sql` | โครงสร้างฐานข้อมูลทั้งหมด ใช้สร้างฐานใหม่หรือฐานในเครื่อง |
 | `migrations-active/` | การเปลี่ยนโครงสร้างของฐานที่มีข้อมูลอยู่แล้ว **เพิ่มไฟล์ใหม่ที่นี่** |
-| `migrations/` | migration รุ่นเก่า เก็บไว้เป็นประวัติ |
-| `tests/local/` | เทส รันทีละไฟล์ด้วย `node tests/local/<ชื่อ>.mjs` (ชื่อที่มี `browser` ต้องมีเบราว์เซอร์) |
+| `migrations/` | migration รุ่นเก่า เก็บไว้เป็นประวัติ ห้ามเพิ่มไฟล์ที่นี่ |
+| `config/` | ไฟล์ตั้งค่า wrangler เฉพาะตอนรัน migration (ไม่ใช้ตอนรันหรือ deploy เว็บ) |
+| `tests/local/` | เทสอัตโนมัติ แยกตามเรื่อง รันทั้งหมดด้วย `npm test` |
+| `tests/manual/` | เทสที่ต้องเตรียมเบราว์เซอร์หรือข้อมูลเองก่อน |
 | `tests/scenarios/` | ทดสอบโหลดด้วย k6 |
 | `scripts/` | สคริปต์ดูแลระบบ ใช้นาน ๆ ครั้ง |
 | `public/` | ไฟล์ที่เสิร์ฟตรง ๆ เช่น ไอคอน |
-| `docs/` | แผนและรายงานเก่า บอกสภาพ ณ วันที่เขียน ไม่ใช่สภาพปัจจุบันเสมอ |
-| `wrangler.toml` | ตั้งค่า Cloudflare ที่ใช้จริง (ไฟล์ `wrangler.*.toml` อื่นใช้เฉพาะตอน migration) |
+| `docs/` | เอกสารแยกตามประเภท (ดู `docs/README.md`) |
+| `wrangler.toml` | ตั้งค่า Cloudflare ที่ใช้จริง |
 | `AGENTS.md` | กฎของโปรเจกต์สำหรับผู้ช่วย AI และคนใหม่ |
 | `SDS.md` | เอกสารออกแบบระบบ |
 
@@ -67,9 +69,16 @@
 | `components/feed/` | การ์ดและชิ้นส่วนของฟีด |
 | `components/tier/` | กระดานจัดอันดับ ลากวาง ป้าย tier |
 | `components/template/` | การ์ดหัวข้อ ปุ่มบันทึก |
-| `components/ui/` | ชิ้นส่วนใช้ซ้ำ เช่น Modal, Toast, รูปโปรไฟล์, การ์ดส่งออกรูป |
+| `components/share/` | แชร์ลิงก์ QR และการ์ดส่งออกเป็นรูป |
+| `components/ui/` | ชิ้นส่วนพื้นฐานใช้ซ้ำ เช่น Modal, Toast, รูปโปรไฟล์ |
 | `context/` | ข้อมูลที่ทุกหน้าใช้ร่วมกัน: ผู้ใช้ ธีม รายการบันทึก |
-| `lib/` | ฟังก์ชันล้วน ๆ ไม่มีหน้าตา |
+| `lib/` | ฟังก์ชันไม่มีหน้าตา: ตัวกลาง (`api.js`, `analytics.js`, `firebase.js`) อยู่ชั้นบนสุด ที่เหลือแยกตามเรื่อง |
+| `lib/editor/` | กระดานจัดอันดับ: tier, ลากวาง, ช่วงพัก |
+| `lib/community/` | ค่าเฉลี่ยชุมชนและการเทียบรสนิยม |
+| `lib/export/` | ส่งออกรูป, Excel และการแชร์ |
+| `lib/refresh/` | ดึงข้อมูลใหม่เป็นรอบ และจำสิ่งที่เคยเห็น |
+| `lib/profile/` | โปรไฟล์: ป้าย คณะ รูป |
+| `lib/utils/` | ตัวช่วยทั่วไป: เวลา ลิงก์ แฮชแท็ก รูปภาพ |
 
 แต่ละไฟล์มีบรรทัด `// หน้าที่:` อยู่บนสุด บอกว่าไฟล์นั้นทำอะไร
 
@@ -87,31 +96,42 @@
 
 `api/spotlights.js` และ `api/activity.js` หน้าเว็บปัจจุบันไม่ได้เรียกใช้
 
-## 6. ฐานข้อมูล (`schema.sql`)
+## 6. ฐานข้อมูล D1 (`schema.sql`)
 
-| กลุ่ม | ตาราง | เก็บอะไร |
+ลำดับในตารางนี้ตรงกับหมวดใน `schema.sql` แต่ละตารางมี index และ trigger ของตัวเองอยู่ติดกัน
+
+| หมวด | ตาราง | เก็บอะไร |
 |---|---|---|
-| บัญชี | `profiles` | ผู้ใช้ |
-| | `auth_sessions`, `auth_identities`, `auth_attempts`, `password_resets` | การล็อกอิน |
-| หัวข้อ | `templates`, `template_items`, `items` | หัวข้อและของที่ให้จัด |
-| อันดับ | `rankings`, `ranking_items` | โพสต์อันดับ และของแต่ละชิ้นอยู่ tier ไหน |
-| | `ranking_item_scores` | คะแนนที่ล็อกไว้ตอนโพสต์ ใช้คิดค่าเฉลี่ยชุมชน |
+| บัญชีและการติดตาม | `profiles` | ผู้ใช้ |
+| | `follows`, `topic_follows`, `profile_pins` | ติดตามคน ติดตามหัวข้อ และปักหมุด |
+| ล็อกอิน | `auth_sessions`, `auth_attempts`, `auth_identities`, `password_resets` | session จำกัดความถี่ บัญชี Google และรีเซ็ตรหัส |
+| หัวข้อ | `templates`, `items`, `template_items` | หัวข้อและของที่ให้จัด |
+| | `template_views`, `template_bookmarks` | ยอดเข้าชมและการบันทึก |
+| โพสต์จัดอันดับ | `rankings`, `ranking_items` | โพสต์ และของแต่ละชิ้นอยู่ tier ไหน |
 | | `template_user_contributions` | คนละหนึ่งเสียงต่อหัวข้อ และช่วงพัก 7 วัน |
-| โต้ตอบ | `votes`, `comments` | ของโพสต์อันดับ |
-| | `template_reactions`, `template_comments` | ของค่าเฉลี่ยชุมชน |
-| | `follows`, `topic_follows`, `template_bookmarks`, `profile_pins` | ติดตาม บันทึก ปักหมุด |
-| | `notifications`, `duels` | แจ้งเตือน และผลดวล |
-| ดูแลระบบ | `reports`, `report_actions` | รายงานเนื้อหาและประวัติการตัดสิน |
-| สถิติ | `analytics_events`, `template_views`, `template_usage_counts` | การใช้งาน |
+| | `duels` | ผลดวลรสนิยม |
+| ค่าเฉลี่ยชุมชน | `ranking_item_scores` | คะแนนที่ล็อกไว้ตอนโพสต์ |
+| | `template_reactions`, `template_comments` | ไลก์และคอมเมนต์ของค่าเฉลี่ย |
+| โต้ตอบ | `votes`, `comments`, `notifications` | โหวต คอมเมนต์ของโพสต์ และแจ้งเตือน |
+| รายงาน | `reports`, `report_actions` | รายงานเนื้อหาและประวัติการตัดสิน |
+| สถิติ | `analytics_events`, `template_usage_counts` | การใช้งาน และจำนวนคนใช้หัวข้อ |
 | โควต้า | `storage_usage` | พื้นที่ R2 ที่อัปโหลดไปแล้ว |
 
 **VIEW** (`ranking_hashtags`, `template_hashtags`) แยกแฮชแท็กจากข้อความคั่นจุลภาคออกเป็นแถว
-**TRIGGER** ทำงานเองเมื่อข้อมูลเปลี่ยน: เก็บหลักฐานรายงานก่อนเนื้อหาถูกลบ และนับจำนวนคนใช้หัวข้อ
+**TRIGGER** ทำงานเองเมื่อข้อมูลเปลี่ยน: เก็บหลักฐานรายงานก่อนเนื้อหาถูกลบ กันแก้เวลาพัก และนับจำนวนคนใช้หัวข้อ
+
+### ที่เก็บรูป R2
+
+| โฟลเดอร์ใน bucket | เก็บอะไร |
+|---|---|
+| `profiles/` | รูปโปรไฟล์ที่ผู้ใช้อัปโหลด (ชื่อไฟล์สุ่ม) |
+
+ตอนนี้แอปอัปโหลดรูปประเภทเดียว ถ้าเพิ่มประเภทใหม่ให้ใช้โฟลเดอร์ของตัวเอง และต้องนับผ่าน `storage_usage`
 
 ## 7. จุดที่ต้องระวัง
 
 - แก้โครงสร้างฐานข้อมูลต้องแก้สองที่: `schema.sql` และไฟล์ใหม่ใน `migrations-active/`
-- `similarity.js` และรายการป้าย `badges.js` มีทั้งฝั่ง `src/lib/` และ `functions/lib/` แก้ฝั่งเดียวจะไม่ตรงกัน
-- เวลาจากฐานข้อมูลเป็น UTC ต้องแปลงด้วย `parseDbDate()` ใน `src/lib/format.js`
+- `similarity.js` และรายการป้าย `badges.js` มีทั้งฝั่ง `src/lib/` (ในโฟลเดอร์ย่อย) และ `functions/lib/` แก้ฝั่งเดียวจะไม่ตรงกัน
+- เวลาจากฐานข้อมูลเป็น UTC ต้องแปลงด้วย `parseDbDate()` ใน `src/lib/utils/format.js`
 - สีของ tier มาจากข้อมูล ให้แสดงผ่าน `<TierLabel>` เท่านั้น
 - ต้องอยู่ในแพลนฟรีของ Cloudflare (ดู `AGENTS.md`)
