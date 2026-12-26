@@ -2,6 +2,7 @@
 import {
   assertEnum,
   assertId,
+  clientAddress,
   consumeMemoryRateLimit,
   isPlainObject,
   rateLimitResponse,
@@ -22,6 +23,10 @@ const EVENT_NAMES = [
   'feed_end_reached',
   'empty_state_cta_click',
 ];
+
+// Site-wide ceiling per UTC day. An event writes about 4 rows, so this stays near a third of the
+// 100,000 rows/day in the Free plan and leaves the rest for posts, votes and comments.
+const DAILY_EVENT_LIMIT = 8000;
 
 const ENTITY_TYPES = ['feed', 'template', 'ranking', 'discover_window', 'button'];
 
@@ -66,13 +71,22 @@ export async function onRequestPost({ request, env, data: auth, waitUntil }) {
     // to D1. Authenticated users use their account id; local development falls
     // back to the short-lived browser session id.
     const rateSubject = auth.user?.id
-      || request.headers.get('CF-Connecting-IP')
-      || events[0].sessionId;
+      || (request.headers.get('CF-Connecting-IP') ? clientAddress(request) : events[0].sessionId);
     // Charge per event, not per HTTP request: batching must not bypass limits.
     for (let index = 0; index < events.length; index++) {
       const gate = consumeMemoryRateLimit('analytics-event', rateSubject, { limit: 240, windowSeconds: 3600 });
       if (!gate.allowed) return rateLimitResponse(gate);
     }
+
+    // auth_attempts is the existing expiring-counter table. No row comes back when the day is full.
+    const day = new Date().toISOString().slice(0, 10);
+    const reserved = await env.tear_of_god_db.prepare(`
+      INSERT INTO auth_attempts (key, attempts, expires_at) VALUES (?1, ?2, ?3)
+      ON CONFLICT(key) DO UPDATE SET attempts = attempts + ?2 WHERE attempts + ?2 <= ?4
+      RETURNING attempts
+    `).bind(`analytics:${day}`, events.length, Date.parse(day) + 2 * 86400000, DAILY_EVENT_LIMIT).first();
+    // Still a success for the visitor: an error would only make the page send the event again.
+    if (!reserved) return Response.json({ success: true }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
 
     const statements = events.map(({ eventId, sessionId, eventName, entityType, entityId }) => env.tear_of_god_db.prepare(`
       INSERT OR IGNORE INTO analytics_events

@@ -153,7 +153,11 @@ const MAX_BUCKETS = 10000;
 let lastSweep = 0;
 
 export function clientAddress(request) {
-  return request.headers.get('CF-Connecting-IP') || 'unknown';
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (!ip.includes(':')) return ip;
+  // One IPv6 customer normally owns a whole /64, so count that network as one caller.
+  const [head] = ip.split('::');
+  return head.split(':').slice(0, 4).join(':') + '::/64';
 }
 
 export function consumeMemoryRateLimit(scope, subject, { limit, windowSeconds }) {
@@ -177,6 +181,13 @@ export function consumeMemoryRateLimit(scope, subject, { limit, windowSeconds })
   entry.count += 1;
   const retryAfter = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
   return { allowed: entry.count <= limit, retryAfter };
+}
+
+// Shared allowance for public queries that scan many rows. Charge it only when D1 is really
+// read: cached answers are free, and a campus network shares one address between many people.
+export function consumeHeavyRead(request, userId) {
+  if (!userId && !request.headers.get('CF-Connecting-IP')) return { allowed: true };
+  return consumeMemoryRateLimit('heavy-read', userId || clientAddress(request), { limit: 600, windowSeconds: 600 });
 }
 
 export function rateLimitResponse(result, error = 'Too many requests') {
@@ -207,6 +218,8 @@ export function checkContentLength(request, maxBytes) {
     throw new RequestError('Request body is too large', 413);
   }
 }
+
+export const imageBaseUrl = env => env.R2_PUBLIC_URL || 'https://pub-dd67d11fd9e04c8183c7121ba6ea7a5a.r2.dev';
 
 export const IMAGE_TYPES = Object.freeze({
   'image/jpeg': 'jpg',

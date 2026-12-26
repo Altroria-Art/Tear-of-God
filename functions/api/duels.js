@@ -16,6 +16,7 @@ import {
   calculateCommunitySimilarity,
   MIN_COMMUNITY_SAMPLES,
 } from '../lib/similarity.js';
+import { hasForeignItem } from '../lib/template-items.js';
 import {
   checkTemplateCooldown,
   isCooldownConflict,
@@ -127,6 +128,10 @@ export async function onRequestPost({ request, env, data: auth }) {
       }
     }
 
+    if (await hasForeignItem(db, templateId, items)) {
+      return jsonResponse({ success: false, error: 'Ranking item does not belong to this template' }, 400);
+    }
+
     // 3. Fetch Owner's original placements
     // Priority: Owner's first published ranking on this template
     const ownerRanking = await db
@@ -170,7 +175,7 @@ export async function onRequestPost({ request, env, data: auth }) {
       .prepare(
         `SELECT COUNT(DISTINCT r.user_id) AS total
          FROM rankings r
-         JOIN template_user_contributions tuc ON tuc.current_ranking_id = r.id
+         JOIN template_user_contributions tuc ON tuc.template_id = r.template_id AND tuc.user_id = r.user_id AND tuc.current_ranking_id = r.id
          WHERE r.template_id = ? AND r.user_id != ?`
       )
       .bind(templateId, currentUserId)
@@ -185,7 +190,7 @@ export async function onRequestPost({ request, env, data: auth }) {
           `SELECT ri.item_id, ri.tier, COUNT(*) AS placements
            FROM ranking_items ri
            JOIN rankings r ON r.id = ri.ranking_id
-           JOIN template_user_contributions tuc ON tuc.current_ranking_id = r.id
+           JOIN template_user_contributions tuc ON tuc.template_id = r.template_id AND tuc.user_id = r.user_id AND tuc.current_ranking_id = r.id
            WHERE r.template_id = ? AND r.user_id != ? AND ri.tier IS NOT NULL
            GROUP BY ri.item_id, ri.tier`
         )

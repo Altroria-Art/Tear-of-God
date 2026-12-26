@@ -113,6 +113,9 @@ async function seedTemplate(db, templateId, userId, useCount = 7) {
     VALUES (?, ?, ?, ?, ?, ?, ?)`)
     .bind(templateId, userId, 'Existing template', '', '#existing', JSON.stringify(tiers), useCount)
     .run();
+  await db.prepare(`WITH RECURSIVE seq(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM seq WHERE n < 499)
+    INSERT INTO template_items (id, template_id, item_id, position) SELECT ?1 || '-' || n, ?1, 'item-' || n, n FROM seq`)
+    .bind(templateId).run();
 }
 
 async function tableSnapshot(db) {

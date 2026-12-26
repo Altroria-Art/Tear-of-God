@@ -33,17 +33,20 @@ export async function onRequest(context) {
     // Read the previous vote inside the same transaction as the counter change.
     // A separate SELECT races with another tab and can double-increment counters.
     const nextVote = voteType ?? null;
+    // A like lifts a post once per person; switching it off and on again must not hold it at the top.
+    const liftsPost = nextVote === 'like'
+      && consumeMemoryRateLimit('like-lift', `${userId}:${rankingId}`, { limit: 1, windowSeconds: 6 * 3600 }).allowed;
     const results = await db.batch([
       db.prepare(`UPDATE rankings SET
         likes_count = MAX(0, COALESCE(likes_count, 0) + COALESCE(?3 = 'like', 0)
           - COALESCE((SELECT vote_type = 'like' FROM votes WHERE ranking_id = ?1 AND user_id = ?2), 0)),
         dislikes_count = MAX(0, COALESCE(dislikes_count, 0) + COALESCE(?3 = 'dislike', 0)
           - COALESCE((SELECT vote_type = 'dislike' FROM votes WHERE ranking_id = ?1 AND user_id = ?2), 0)),
-        last_activity_at = CASE WHEN ?3 = 'like'
+        last_activity_at = CASE WHEN ?4 = 1 AND user_id IS NOT ?2
           AND (last_activity_at IS NULL OR last_activity_at < datetime('now', '-60 seconds'))
           THEN CURRENT_TIMESTAMP ELSE last_activity_at END
         WHERE id = ?1 AND COALESCE((SELECT vote_type FROM votes WHERE ranking_id = ?1 AND user_id = ?2), '') != COALESCE(?3, '')`
-      ).bind(rankingId, userId, nextVote),
+      ).bind(rankingId, userId, nextVote, liftsPost ? 1 : 0),
       nextVote === null
         ? db.prepare('DELETE FROM votes WHERE ranking_id = ? AND user_id = ?').bind(rankingId, userId)
         : db.prepare(`INSERT INTO votes (id, ranking_id, user_id, vote_type)

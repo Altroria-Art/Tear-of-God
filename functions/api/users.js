@@ -1,5 +1,5 @@
 // หน้าที่: โปรไฟล์สาธารณะและรสนิยมของผู้ใช้ (/api/users)
-import { internalErrorResponse } from '../lib/request-guard.js';
+import { consumeHeavyRead, internalErrorResponse, rateLimitResponse } from '../lib/request-guard.js';
 import { calculateUnlockedBadges, HASHTAG_BADGE_IDS, normalizeHashtag, parseEquippedBadgeMeta } from '../lib/badges.js';
 
 const jsonResponse = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -260,6 +260,8 @@ export async function onRequest({ request, env, data: auth }) {
     // ?fields=similar — lazy Taste Details based on hashtags and templates;
     // viewer strictly from the verified session.
     if (url.searchParams.get('fields') === 'similar') {
+      const gate = consumeHeavyRead(request, viewerId);
+      if (!gate.allowed) return rateLimitResponse(gate);
       const exists = await db.prepare('SELECT id FROM profiles WHERE id = ?').bind(id).first();
       if (!exists) return jsonResponse({ success: false, error: 'ไม่พบผู้ใช้นี้' }, 404);
       const section = await buildSimilarSection(db, id, viewerId);

@@ -2,13 +2,19 @@
 import { UP_UNIVERSITY_NAME, getFacultyByName, isValidAdmissionYear } from '../../src/lib/profile/university.js';
 import { firebaseConfig } from '../../src/lib/firebaseConfig.js';
 import { PROFILE_FIELDS, hashPassword, verifyPassword, allowAuthAttempt, createSession, sessionCookie, sessionToken, digest, randomToken } from '../lib/session.js';
-import { INPUT_LIMITS, assertString, clientAddress, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
+import { INPUT_LIMITS, assertString, clientAddress, consumeMemoryRateLimit, imageBaseUrl, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
 
 import { validateAndResolveEquipBadge, parseEquippedBadgeMeta } from '../lib/badges.js';
 
 const reply = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 const fail = (error, status = 400, extra = {}) => reply({ success: false, error, ...extra }, status);
 const validPassword = value => typeof value === 'string' && value.length >= 8 && value.length <= 256;
+// Pictures come from our own upload endpoint. Any other host would see every viewer's address.
+const isUploadedImage = (env, url) => {
+  const folder = `${imageBaseUrl(env)}/profiles/`;
+  return url.startsWith(folder) && /^[A-Za-z0-9-]+\.(jpg|png|webp|gif)$/.test(url.slice(folder.length));
+};
+const googlePhoto = url => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//.test(url || '') ? url : null;
 const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
 
 function resetCode() {
@@ -56,12 +62,13 @@ export async function onRequest({ request, env, data: auth }) {
       return fail('Preview accepts synthetic test accounts only', 403);
     }
     const authPolicies = {
-      login: { limit: 10, windowSeconds: 900 },
+      login: { limit: 10, totalLimit: 100, windowSeconds: 900 },
       register: { limit: 5, windowSeconds: 3600 },
       google_sync: { limit: 20, windowSeconds: 900 },
-      forgot_password: { limit: 3, windowSeconds: 3600 },
-      reset_password: { limit: 5, windowSeconds: 900 },
-      verify_reset_code: { limit: 5, windowSeconds: 900 },
+      forgot_password: { limit: 3, totalLimit: 10, windowSeconds: 3600 },
+      // A six-digit code can be guessed, so the total across addresses stays low.
+      reset_password: { limit: 5, totalLimit: 10, windowSeconds: 900 },
+      verify_reset_code: { limit: 5, totalLimit: 10, windowSeconds: 900 },
     };
     const authPolicy = authPolicies[action];
     if (authPolicy) {
@@ -146,7 +153,7 @@ export async function onRequest({ request, env, data: auth }) {
       if (!user) {
         const id = 'user_' + crypto.randomUUID();
         await db.prepare('INSERT INTO profiles (id, username, email, avatar_url) VALUES (?, ?, ?, ?)')
-          .bind(id, (account.displayName || googleEmail.split('@')[0]).slice(0, 50), googleEmail, account.photoUrl || null).run();
+          .bind(id, (account.displayName || googleEmail.split('@')[0]).slice(0, 50), googleEmail, googlePhoto(account.photoUrl)).run();
         user = { id };
       }
       await db.prepare("INSERT OR IGNORE INTO auth_identities (provider, subject, user_id) VALUES ('google', ?, ?)").bind(account.localId, user.id).run();
@@ -304,7 +311,7 @@ export async function onRequest({ request, env, data: auth }) {
       if (year && !isValidAdmissionYear(year)) return fail('ปีเข้าศึกษาไม่ถูกต้อง');
       if (username !== undefined && (typeof username !== 'string' || !username.trim() || username.length > 50)) return fail('ชื่อไม่ถูกต้อง / Invalid name');
       if (bio != null && (typeof bio !== 'string' || bio.length > 1000)) return fail('Bio must be at most 1000 characters');
-      if (avatar_url && (typeof avatar_url !== 'string' || !/^https:\/\//.test(avatar_url) || avatar_url.length > 2000)) return fail('Invalid avatar URL');
+      if (avatar_url && avatar_url !== auth.user.avatar_url && !isUploadedImage(env, avatar_url)) return fail('รูปโปรไฟล์ต้องอัปโหลดผ่านเว็บ / Please upload the picture here');
       let resolvedEquip = null;
       if (equipped_badge_id !== undefined) {
         resolvedEquip = await validateAndResolveEquipBadge(db, userId, equipped_badge_id, payload.equipped_badge_meta);

@@ -1,5 +1,5 @@
 // หน้าที่: อัปโหลดรูปขึ้น R2 มีเพดานพื้นที่รวม (/api/upload)
-import { IMAGE_TYPES, INPUT_LIMITS, consumeMemoryRateLimit, hasValidImageSignature, rateLimitResponse, readFormDataBody, requestErrorResponse } from '../lib/request-guard.js';
+import { IMAGE_TYPES, INPUT_LIMITS, consumeMemoryRateLimit, hasValidImageSignature, imageBaseUrl, rateLimitResponse, readFormDataBody, requestErrorResponse } from '../lib/request-guard.js';
 
 // R2 bills above 10 GB-month, so uploads stop well below it.
 const STORAGE_CAP_BYTES = 8_000_000_000;
@@ -47,7 +47,7 @@ export async function onRequest({ request, env, data: auth }) {
     }
 
     // You must replace this with your actual R2 public URL or custom domain URL
-    const R2_PUBLIC_URL = env.R2_PUBLIC_URL || 'https://pub-dd67d11fd9e04c8183c7121ba6ea7a5a.r2.dev'; 
+    const R2_PUBLIC_URL = imageBaseUrl(env);
 
     const uniqueFilename = `profiles/${crypto.randomUUID()}.${fileExtension}`;
 
