@@ -239,7 +239,7 @@ export default function Discover() {
 
       <div id="discover-topics" className="mb-6 flex flex-wrap items-center justify-between gap-4 scroll-mt-20">
         <div className="flex items-center gap-3">
-          <h2 className="text-xl font-extrabold tracking-tight text-ink">
+          <h2 className="text-xl font-extrabold text-ink">
             {q
               ? t('discover.searchResults', { q, count: total })
               : saved

@@ -5,6 +5,7 @@ import TearMascot from '../components/ui/TearMascot';
 import DropZone from '../components/tier/DropZone';
 import PlayHeader from '../components/ui/PlayHeader';
 import { getInsertIndexFromZone, groupEditorItems, normalizeCreateDraft } from '../lib/editor/editorBoard';
+import { resolveTierColor } from '../lib/editor/tiers';
 import { findDuplicateNames, prepareCreateItems, removeDuplicateCreateItems } from '../lib/editor/createItems';
 import EditorItem from '../components/tier/EditorItem';
 import AssignTierModal from '../components/tier/AssignTierModal';
@@ -533,7 +534,6 @@ const CreateTierList = () => {
       <div className="create-workspace max-w-7xl mx-auto grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6 items-start">
           <div ref={quickAddRef} className={`quick-add-panel md:col-start-2 md:row-start-1 glass p-4 sm:p-6 rounded-2xl flex flex-col gap-4 ${items.length === 0 ? 'is-empty' : ''}`}>
             <div>
-              <p className="club-serial text-xs mb-1">TEAR OF GOD / 01</p>
               <label htmlFor="create-list-name" className="block text-sm font-bold mb-1.5 text-ink uppercase tracking-wider">{t('create.templateName')} *</label>
               <input id="create-list-name" ref={titleInputRef} type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('create.templateNamePh')} className="w-full bg-surface border border-line-soft text-ink rounded-xl p-3 outline-none focus:ring-1 focus:ring-brand placeholder-muted transition-all text-sm" />
             </div>
@@ -565,7 +565,7 @@ const CreateTierList = () => {
                     color={tier.color}
                     className={`w-14 sm:w-24 p-2 font-black ${tier.label.length > 2 ? 'text-sm' : 'text-2xl'}`}
                   />
-                  <DropZone topTier={tierIndex === 0} className="min-w-0 flex-1 p-2 sm:p-3 flex flex-wrap gap-2 items-center" onDragOver={handleDragOver} onDrop={(e) => handleDrop(e, tier.id)}>
+                  <DropZone topTier={tierIndex === 0} tierColor={resolveTierColor(tier.color, tier.label)} className="min-w-0 flex-1 p-2 sm:p-3 flex flex-wrap gap-2 items-center" onDragOver={handleDragOver} onDrop={(e) => handleDrop(e, tier.id)}>
                     {(itemGroups.byTier.get(tier.id) ?? []).map(renderItemCard)}
                   </DropZone>
 
@@ -617,7 +617,6 @@ const CreateTierList = () => {
         </div>
 
           <section className="create-publish-panel md:col-start-2 md:row-start-2 glass p-4 sm:p-6 rounded-2xl">
-            <p className="club-serial mb-2">TEAR OF GOD / 03</p>
             <h2 className="font-bold">{t('create.makeItOfficial')}</h2>
             <div className="flex flex-col gap-5 mt-4">
             {/* 📍 Hashtags Section */}

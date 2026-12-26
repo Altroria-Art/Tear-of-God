@@ -17,7 +17,7 @@ export default function AuthVisualPanel({ isRegister, onSwitchMode }) {
         inert={isRegister ? true : undefined}
       >
         <div className="flex flex-col items-center max-w-[280px]">
-          <h2 className="text-3xl font-display font-black text-hero-ink uppercase tracking-tight leading-none mb-3">
+          <h2 className="text-3xl font-display font-black text-hero-ink uppercase leading-none mb-3">
             {t('auth.joinTheClub')}
           </h2>
           <RipMark className="h-4 w-24 text-acid mb-6" />
@@ -71,7 +71,7 @@ export default function AuthVisualPanel({ isRegister, onSwitchMode }) {
         inert={!isRegister ? true : undefined}
       >
         <div className="flex flex-col items-center max-w-[280px]">
-          <h2 className="text-3xl font-display font-black text-hero-ink uppercase tracking-tight leading-none mb-3">
+          <h2 className="text-3xl font-display font-black text-hero-ink uppercase leading-none mb-3">
             {t('auth.alreadyRanking')}
           </h2>
           <RipMark className="h-4 w-24 text-pop-violet mb-6" />

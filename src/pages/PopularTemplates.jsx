@@ -89,7 +89,7 @@ export default function PopularTemplates() {
               <ArrowLeftIcon className="h-5 w-5" />
             </BackButton>
             <div className="min-w-0">
-              <h1 className="text-3xl font-extrabold tracking-tight text-ink">{pageTitle}</h1>
+              <h1 className="text-3xl font-extrabold text-ink">{pageTitle}</h1>
               <p className="text-sm text-muted">
                 {total.toLocaleString()} {t('common.templates')}
                 {totalPages > 1 && (

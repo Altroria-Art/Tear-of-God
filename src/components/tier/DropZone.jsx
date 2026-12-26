@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /** Shared native/touch drag feedback. Short taps and keyboard use the picker. */
-export default function DropZone({ children, className = '', onDragOver, onDrop, topTier = false }) {
+export default function DropZone({ children, className = '', onDragOver, onDrop, topTier = false, tierColor }) {
   const [over, setOver] = useState(false);
   const [landed, setLanded] = useState(false);
   const markerRef = useRef(null);
@@ -51,6 +51,7 @@ export default function DropZone({ children, className = '', onDragOver, onDrop,
   }, []);
   return <div
     ref={zoneRef}
+    style={tierColor ? { '--tier-color': tierColor } : undefined}
     className={`drop-zone ${className} ${over ? 'is-over' : ''} ${landed ? 'is-landed' : ''} ${topTier ? 'is-top-tier' : ''}`}
     onDragOver={event => { onDragOver?.(event); if (!over) setOver(true); positionMarker(event.currentTarget, event.clientX, event.clientY); }}
     onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget)) { setOver(false); cancelAnimationFrame(frameRef.current); } }}
