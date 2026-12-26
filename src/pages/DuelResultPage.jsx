@@ -9,6 +9,7 @@ import { fetchDuel } from '../lib/api';
 import Avatar from '../components/ui/Avatar';
 import TierLabel from '../components/tier/TierLabel';
 import { useToast } from '../components/ui/Toast';
+import { useUser } from '../context/UserContext';
 import { timeAgo } from '../lib/utils/format';
 import { copyToClipboard } from '../lib/export/share';
 
@@ -16,6 +17,7 @@ export default function DuelResultPage() {
   const { id } = useParams();
   const { t } = useTranslation();
   const toast = useToast();
+  const { currentUser } = useUser();
 
   const [duel, setDuel] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -45,9 +47,10 @@ export default function DuelResultPage() {
     try {
       const shareData = {
         title: `${duel?.challenger?.username} vs ${duel?.owner?.username} | ${duel?.template?.title}`,
-        text: t('duel.tasteSummary', {
+        text: t('duel.tasteSummaryPublic', {
           score: duel?.similarity_score,
-          name: duel?.owner?.username,
+          a: duel?.challenger?.username,
+          b: duel?.owner?.username,
         }),
         url: window.location.href,
       };
@@ -91,6 +94,12 @@ export default function DuelResultPage() {
   }
 
   const { challenger, owner, template, comparison } = duel;
+  // ลิงก์ผลเทียบเปิดได้ทุกคน จึงใช้คำว่า "คุณ" เฉพาะกับคนที่อยู่ในผลเทียบนี้
+  const nameFor = (person) => (currentUser?.id === person.id ? t('duel.you') : `@${person.username}`);
+  const rival = currentUser?.id === challenger.id ? owner : currentUser?.id === owner.id ? challenger : null;
+  const summary = rival
+    ? t('duel.tasteSummary', { score: duel.similarity_score, name: rival.username })
+    : t('duel.tasteSummaryPublic', { score: duel.similarity_score, a: challenger.username, b: owner.username });
   const sameTierItems = (comparison?.details || []).filter((d) => d.isMatch);
   const diffTierItems = (comparison?.details || []).filter((d) => !d.isMatch);
 
@@ -150,7 +159,7 @@ export default function DuelResultPage() {
               </div>
             </div>
 
-            {/* Template Owner B */}
+            {/* Opponent B */}
             <Link
               to={`/profile/${encodeURIComponent(owner.id)}`}
               className="flex flex-col items-center gap-2 group cursor-pointer hover:opacity-90 transition-opacity"
@@ -171,10 +180,7 @@ export default function DuelResultPage() {
               <span className="text-2xl sm:text-3xl text-highlight font-bold">%</span>
             </div>
             <p className="text-sm sm:text-base font-semibold text-ink-soft max-w-md">
-              {t('duel.tasteSummary', {
-                score: duel.similarity_score,
-                name: owner.username,
-              })}
+              {summary}
             </p>
             <p className="text-xs text-muted">
               {t('duel.duelTime', { time: timeAgo(duel.created_at) })}
@@ -182,9 +188,9 @@ export default function DuelResultPage() {
           </div>
 
           {/* Dual Stat Metrics: Owner Match vs Community Match */}
-          <p className="border-t border-line-soft px-3 pt-3 text-xs font-bold text-ink-soft">
-            {comparison?.matched_items} / {comparison?.total_items} {t('duel.sameTier')}
-          </p>
+          {comparison?.total_items > 0 && <p className="border-t border-line-soft px-3 pt-3 text-xs font-bold text-ink-soft">
+            {comparison.matched_items} / {comparison.total_items} {t('duel.sameTier')}
+          </p>}
           <div className="w-full max-w-sm">
             <div className="duel-community-stat flex flex-col items-center text-center">
               <span className="text-xs font-bold text-muted uppercase tracking-wider mb-1 flex items-center gap-1.5">
@@ -296,7 +302,7 @@ export default function DuelResultPage() {
                   <div className="flex max-w-full flex-wrap items-center gap-2">
                     {/* Challenger A Placement */}
                     <div className="flex flex-col items-center">
-                      <span className="text-[11px] font-bold text-muted uppercase">{t('duel.you')}</span>
+                      <span title={challenger.username} className="max-w-32 break-words text-[11px] font-bold text-muted">{nameFor(challenger)}</span>
                       {item.tierA ? (
                         <TierLabel label={item.tierA} color={item.tierColorA} className="text-xs px-2 py-0.5 rounded-md" />
                       ) : (
@@ -308,7 +314,7 @@ export default function DuelResultPage() {
 
                     {/* Owner B Placement */}
                     <div className="flex flex-col items-center">
-                      <span title={owner.username} className="max-w-32 break-words text-[11px] font-bold text-muted">@{owner.username}</span>
+                      <span title={owner.username} className="max-w-32 break-words text-[11px] font-bold text-muted">{nameFor(owner)}</span>
                       {item.tierB ? (
                         <TierLabel label={item.tierB} color={item.tierColorB} className="text-xs px-2 py-0.5 rounded-md" />
                       ) : (

@@ -77,10 +77,10 @@ export async function verifyPassword(password, stored) {
   return !!match && equal(await hashPassword(password, match[2], parseInt(match[1], 10)), stored);
 }
 
-export async function allowAuthAttempt(request, db, identity, { scope = 'auth', limit = 20, windowSeconds = 900, totalLimit = null } = {}) {
+export async function allowAuthAttempt(request, db, identity, { scope = 'auth', limit = 20, windowSeconds = 900, totalLimit = null, ipLimit = Math.max(limit * 4, 20) } = {}) {
   const now = Date.now();
   const ipGate = consumeMemoryRateLimit(`auth-ip:${scope}`, clientAddress(request), {
-    limit: Math.max(limit * 4, 20),
+    limit: ipLimit,
     windowSeconds,
   });
   if (!ipGate.allowed) return ipGate;

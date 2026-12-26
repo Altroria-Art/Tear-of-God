@@ -47,7 +47,7 @@ export async function onRequest({ request, env, data: auth }) {
   const isPreview = env.APP_ENV === 'preview';
   if (request.method === 'GET') return reply({ success: true, data: formatProfileResponse(auth.user) });
   if (request.method !== 'POST') return fail('Method not allowed', 405);
-  const bodyGate = consumeMemoryRateLimit('auth-body', clientAddress(request), { limit: 60, windowSeconds: 60 });
+  const bodyGate = consumeMemoryRateLimit('auth-body', clientAddress(request), { limit: 120, windowSeconds: 60 });
   if (!bodyGate.allowed) return rateLimitResponse(bodyGate);
   let payload;
   try { payload = await readJsonBody(request, INPUT_LIMITS.authJson); } catch (error) { return requestErrorResponse(error) || fail('Invalid request'); }
@@ -62,9 +62,10 @@ export async function onRequest({ request, env, data: auth }) {
       return fail('Preview accepts synthetic test accounts only', 403);
     }
     const authPolicies = {
-      login: { limit: 10, totalLimit: 100, windowSeconds: 900 },
-      register: { limit: 5, windowSeconds: 3600 },
-      google_sync: { limit: 20, windowSeconds: 900 },
+      // ipLimit leaves room for a whole class behind one campus address.
+      login: { limit: 10, totalLimit: 100, windowSeconds: 900, ipLimit: 100 },
+      register: { limit: 5, windowSeconds: 3600, ipLimit: 100 },
+      google_sync: { limit: 100, windowSeconds: 900, ipLimit: 100 },
       forgot_password: { limit: 3, totalLimit: 10, windowSeconds: 3600 },
       // A six-digit code can be guessed, so the total across addresses stays low.
       reset_password: { limit: 5, totalLimit: 10, windowSeconds: 900 },

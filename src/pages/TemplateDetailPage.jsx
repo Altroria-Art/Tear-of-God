@@ -4,6 +4,7 @@ import { ArrowLeft as BackArrow } from 'lucide-react';
 import TopicRankActions from '../components/template/TopicRankActions';
 import { useState, useEffect, useRef } from 'react'
 import useCooldown from '../lib/editor/useCooldown'
+import useStartDuel from '../lib/community/useStartDuel'
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import { ThumbsUp, ThumbsDown, MessageSquare, Share2, Download, Star, ListOrdered, Eye, Flag, Trash2, Swords, Clock } from 'lucide-react'
 import { loginPath } from '../lib/utils/navigation'
@@ -361,22 +362,15 @@ function TemplateDetailContent() {
     return () => { cancelled = true }
   }, [templateId, sort, page, currentUser?.id])
 
+  // หน้าหัวข้อไม่มีโพสต์ให้เลือก จึงเทียบกับเจ้าของหัวข้อ
+  const startDuel = useStartDuel({ templateId })
   const handleDuelTemplate = () => {
-    if (!currentUser) {
-      toast.warning(t('duel.warnLoginDuel'))
-      navigate(loginPath(`/rank?template=${encodeURIComponent(templateId)}&mode=duel`))
-      return
-    }
     const creator = template.profile?.id || template.creator_id || template.user_id || template.creator?.id
-    if (creator && currentUser.id === creator) {
+    if (creator && currentUser?.id === creator) {
       toast.warning(t('duel.warnSelfDuel'))
       return
     }
-    if (templateCooldown?.active) {
-      toast.warning(t('cooldown.activeWarning', { time: formatRemainingCooldown(templateCooldown.remainingSeconds, t) }))
-      return
-    }
-    navigate(`/rank?template=${encodeURIComponent(templateId)}&mode=duel`)
+    startDuel()
   }
 
   const handleShare = () => setModal('share')
@@ -564,8 +558,8 @@ function TemplateDetailContent() {
             )}
 
             {templateCooldown?.active && (
-              <div className="mb-6 flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-                <Clock size={18} className="shrink-0 text-amber-400" />
+              <div className="mb-6 flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-ink">
+                <Clock size={18} className="shrink-0 text-status-warning" />
                 <span>{t('cooldown.activeBanner', { time: formatRemainingCooldown(templateCooldown.remainingSeconds, t) })}</span>
               </div>
             )}
@@ -578,18 +572,13 @@ function TemplateDetailContent() {
                 <button
                   type="button"
                   onClick={handleDuelTemplate}
-                  disabled={templateCooldown?.active}
                   className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all min-h-[44px] ${
                     creatorId && currentUser?.id === creatorId
                       ? 'border border-line bg-surface/50 text-muted opacity-70'
-                      : templateCooldown?.active
-                      ? 'border border-line bg-surface/50 text-muted opacity-60 cursor-not-allowed'
                       : 'border border-line-soft text-muted hover:text-ink hover:bg-surface active:scale-[0.97]'
                   }`}
                   title={
-                    templateCooldown?.active
-                      ? t('cooldown.activeWarning', { time: formatRemainingCooldown(templateCooldown.remainingSeconds, t) })
-                      : creatorId && currentUser?.id === creatorId
+                    creatorId && currentUser?.id === creatorId
                       ? t('duel.warnSelfDuel')
                       : t('duel.duelButton')
                   }
