@@ -15,7 +15,8 @@ import { Shuffle, ArrowDownAZ, Hash, Swords, Clock } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { useToast } from '../components/ui/Toast';
-import { fetchTemplate, createRanking, submitDuel } from '../lib/api';
+import { fetchTemplate, fetchRanking, createRanking, submitDuel } from '../lib/api';
+import useStartDuel, { duelRankPath } from '../lib/community/useStartDuel';
 import { markLastPublished } from '../lib/refresh/lastPublished';
 import useDragAutoScroll from '../lib/editor/useDragAutoScroll';
 import TierLabel from '../components/tier/TierLabel';
@@ -42,7 +43,8 @@ const RankTierList = () => {
   const [searchParams] = useSearchParams();
   const templateId = searchParams.get('template');
   const isDuel = searchParams.get('mode') === 'duel' || searchParams.get('duel') === '1';
-  const [templateOwner, setTemplateOwner] = useState(null);
+  const opponentRankingId = isDuel ? searchParams.get('with') : null; // โพสต์ของคนที่จะเทียบด้วย
+  const [opponent, setOpponent] = useState(null);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -57,8 +59,14 @@ const RankTierList = () => {
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(!!templateId);
   const [isSaving, setIsSaving] = useState(false);
   const savePendingRef = useRef(false);
+  const publishedRef = useRef(false); // โพสต์แล้ว ห้ามเขียนร่างกลับตอนออกจากหน้า
   const [cooldown, setTemplateCooldown] = useState(null);
   const templateCooldown = useCooldown(cooldown);
+  const compareWithExisting = useStartDuel({
+    templateId,
+    opponentRankingId,
+    onRankingRequired: () => toast.warning(t('duel.noExistingRanking')),
+  });
 
 
 
@@ -79,8 +87,8 @@ const RankTierList = () => {
       if (!data) { setTemplateError(error || t('errors.templateFetchFailed')); setIsLoadingTemplate(false); return; }
       setTemplateCooldown(data.cooldown || null);
       const creator = data.profile || data.creator || (data.creator_id ? { id: data.creator_id, username: t('common.unknownUser') } : null);
-      setTemplateOwner(creator);
-      if (isDuel && currentUserId && (data.creator_id === currentUserId || data.profile?.id === currentUserId)) {
+      if (!opponentRankingId) setOpponent(creator);
+      if (isDuel && !opponentRankingId && currentUserId && (data.creator_id === currentUserId || data.profile?.id === currentUserId)) {
         toast.warning(t('duel.warnSelfDuel'));
         navigate(`/template/${encodeURIComponent(templateId)}`, { replace: true });
         return;
@@ -109,7 +117,14 @@ const RankTierList = () => {
     }
     load();
     return () => { cancelled = true; };
-  }, [templateId, draftKey, guestDraftKey, resumeDraftKey, navigate, t, currentUserId, isDuel, toast]);
+  }, [templateId, draftKey, guestDraftKey, resumeDraftKey, navigate, t, currentUserId, isDuel, opponentRankingId, toast]);
+
+  useEffect(() => {
+    if (!opponentRankingId) return;
+    let cancelled = false;
+    fetchRanking(opponentRankingId).then(({ data }) => { if (!cancelled) setOpponent(data?.profile || null); });
+    return () => { cancelled = true; };
+  }, [opponentRankingId]);
 
   useEffect(() => {
     if (loadedKey?.key !== draftKey) return;
@@ -122,6 +137,7 @@ const RankTierList = () => {
 
   useEffect(() => {
     const flushDraft = () => {
+      if (publishedRef.current) return;
       try {
         const sig = loadedKey?.signature || '';
         localStorage.setItem(guestDraftKey, JSON.stringify({ signature: sig, title, description, items, hashtags: selectedHashtags }));
@@ -240,20 +256,6 @@ const RankTierList = () => {
   };
 
   const handleSaveRanking = async () => {
-    if (!currentUser) {
-      // Flush before leaving and prefer this guest draft over an older account draft on return.
-      try {
-        const sig = loadedKey?.signature || '';
-        localStorage.setItem(guestDraftKey, JSON.stringify({ signature: sig, title, description, items, hashtags: selectedHashtags }));
-        sessionStorage.setItem(resumeDraftKey, 'guest');
-      } catch {
-        toast.warning(t('editor.draftUnavailable'));
-        return;
-      }
-      toast.warning(t('rank.warnLoginSave'));
-      navigate(loginPath(`/rank?template=${encodeURIComponent(templateId)}${isDuel ? '&mode=duel' : ''}`));
-      return;
-    }
     if (isSaving || savePendingRef.current || isLoadingTemplate || templateError) return;
     if (!items.length) return toast.warning(t('create.errAddItem'));
     if (!title.trim()) return toast.warning(t('rank.warnTitle'));
@@ -268,6 +270,20 @@ const RankTierList = () => {
       return toast.warning(t('rank.errUnrankedItems', { count: unrankedItems.length, names, more }));
     }
 
+    if (!currentUser) {
+      // Flush before leaving and prefer this guest draft over an older account draft on return.
+      try {
+        const sig = loadedKey?.signature || '';
+        localStorage.setItem(guestDraftKey, JSON.stringify({ signature: sig, title, description, items, hashtags: selectedHashtags }));
+        sessionStorage.setItem(resumeDraftKey, 'guest');
+      } catch {
+        toast.warning(t('editor.draftUnavailable'));
+        return;
+      }
+      toast.warning(t('rank.warnLoginSave'));
+      navigate(loginPath(isDuel ? duelRankPath(templateId, opponentRankingId) : `/rank?template=${encodeURIComponent(templateId)}`));
+      return;
+    }
     if (templateCooldown?.active) {
       toast.warning(t('cooldown.activeWarning', { time: formatRemainingCooldown(templateCooldown.remainingSeconds, t) }));
       return;
@@ -294,6 +310,7 @@ const RankTierList = () => {
     if (isDuel) {
       const res = await submitDuel({
         template_id: templateId,
+        opponent_ranking_id: opponentRankingId || undefined,
         items: rankingData.items,
         title,
         description,
@@ -314,7 +331,7 @@ const RankTierList = () => {
           toast.error(res.error || t('common.error'));
         }
       } else {
-        setLoadedKey(null);
+        publishedRef.current = true;
         try { localStorage.removeItem(draftKey); localStorage.removeItem(guestDraftKey); } catch { /* Storage may be disabled. */ }
         toast.success(t('duel.duelResult'));
         navigate(`/duel/${encodeURIComponent(res.data.id)}`);
@@ -341,10 +358,10 @@ const RankTierList = () => {
     } else {
       const data = res.data;
       // 📍 จำโพสต์ที่เพิ่ง publish ไว้ ให้ Home Feed ดันขึ้นการ์ดแรก (transient — รีหน้าแล้วหาย)
-      setLoadedKey(null);
+      publishedRef.current = true;
       try { localStorage.removeItem(draftKey); localStorage.removeItem(guestDraftKey); } catch { /* Storage may be disabled. */ }
       markLastPublished(data?.id, currentUser.id);
-      navigate(data?.id ? `/post/${encodeURIComponent(data.id)}` : '/');
+      navigate(data?.id ? `/post/${encodeURIComponent(data.id)}` : '/', { state: { justPublished: true } });
     }
   };
 
@@ -365,17 +382,20 @@ const RankTierList = () => {
           {!currentUser && <p className="mt-1 text-xs text-muted">{t('rank.guestHint')}</p>}
         </header>
         {templateCooldown?.active && (
-          <div className="flex items-center gap-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 sm:p-5 shadow-sm text-amber-200">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400">
+          <div className="flex items-center gap-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 sm:p-5 shadow-sm">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-status-warning">
               <Clock size={22} />
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-base sm:text-lg font-bold text-amber-300">
+              <h2 className="text-base sm:text-lg font-bold text-ink">
                 {t('cooldown.activeNotice', { time: formatRemainingCooldown(templateCooldown.remainingSeconds, t) })}
               </h2>
-              <p className="text-xs sm:text-sm text-amber-200/80">
-                {t('cooldown.activeBanner', { time: formatRemainingCooldown(templateCooldown.remainingSeconds, t) })}
+              <p className="text-xs sm:text-sm text-ink-soft">
+                {t(isDuel ? 'duel.useExistingHint' : 'cooldown.activeBanner', { time: formatRemainingCooldown(templateCooldown.remainingSeconds, t) })}
               </p>
+              {isDuel && (
+                <button type="button" onClick={compareWithExisting} className="play-button mt-3">{t('duel.useExisting')}</button>
+              )}
             </div>
           </div>
         )}
@@ -387,10 +407,10 @@ const RankTierList = () => {
             </div>
             <div className="flex-1 min-w-0">
               <h2 className="text-base sm:text-lg font-bold text-ink">
-                {templateOwner?.username ? t('duel.duelWith', { name: templateOwner.username }) : t('duel.duelMode')}
+                {opponent?.username ? t('duel.duelWith', { name: opponent.username }) : t('duel.duelMode')}
               </h2>
               <p className="text-xs sm:text-sm text-muted truncate">
-                {t('duel.duelModeSubtitle', { name: templateOwner?.username || '' })}
+                {opponent?.username && t('duel.duelModeSubtitle', { name: opponent.username })}
               </p>
             </div>
           </div>
@@ -410,87 +430,6 @@ const RankTierList = () => {
             />
           </div>
 
-          <section className="editor-metadata">
-          <h2 className="min-h-11 py-2 font-bold text-sm text-ink-soft">{t('editor.details')} · {selectedHashtags.length} {t('common.tags')}</h2>
-          <div>
-            <textarea
-              aria-label={t('rank.description')}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t('rank.descriptionPh')}
-              rows={2}
-              className="w-full bg-surface-glass/80 border border-line-soft rounded-xl p-3 text-sm text-ink outline-none focus:ring-1 focus:ring-brand resize-none placeholder-muted transition-all"
-            />
-          </div>
-
-          {/* Hashtags Section (always open and clean, no accordion) */}
-          <div className="pt-2 border-t border-line-soft/60 flex flex-col gap-2.5">
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-1.5 text-xs font-bold text-ink-soft uppercase tracking-wider">
-                <Hash size={13} className="text-highlight" />
-                <span>{t('rank.searchAddHashtags')}</span>
-              </label>
-              {selectedHashtags.length > 0 && (
-                <span className="text-[11px] font-medium text-muted">
-                  {selectedHashtags.length} {t('common.tags')}
-                </span>
-              )}
-            </div>
-
-            {/* Selected Hashtags + Tag Input in unified capsule */}
-            <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-surface-glass/80 border border-line-soft focus-within:ring-1 focus-within:ring-brand transition-all">
-              {selectedHashtags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-highlight/15 text-highlight border border-highlight/30 text-xs font-bold rounded-lg shadow-xs"
-                >
-                  {tag.startsWith('#') ? tag : `#${tag}`}
-                  <button
-                    type="button"
-                    onClick={() => toggleHashtag(tag)}
-                    className="hover:text-status-error ml-0.5 font-bold transition-colors cursor-pointer text-sm leading-none"
-                    aria-label={t('rank.removeTag', { tag })}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-
-              <input
-                aria-label={t('rank.searchAddHashtags')}
-                type="text"
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyDown={handleTagInputKeyDown}
-                placeholder={selectedHashtags.length === 0 ? t('rank.addTagsPh') : t('rank.addMoreTagsPh')}
-                className="flex-1 min-w-[140px] bg-transparent border-none px-2 py-1 text-xs text-ink outline-none placeholder-muted"
-              />
-            </div>
-
-            {/* Suggested Tags */}
-            {suggestedTags.filter((t) => !selectedHashtags.includes(t)).length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <span className="text-[11px] font-semibold text-muted mr-1">
-                  {t('rank.suggestedTags')}
-                </span>
-                {suggestedTags
-                  .filter((t) => !selectedHashtags.includes(t))
-                  .slice(0, 8)
-                  .map((tag) => (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() => toggleHashtag(tag)}
-                      className="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border border-line-soft/80 bg-surface-glass text-ink-soft hover:bg-surface hover:text-brand hover:border-brand/30 active:scale-95 cursor-pointer"
-                    >
-                      + {tag.startsWith('#') ? tag : `#${tag}`}
-                    </button>
-                  ))}
-              </div>
-            )}
-          </div>
-
-          </section>
           {/* Draft status & error */}
           {draftStatus && (
             <div className="pt-1 flex items-center gap-1.5 text-[11px] font-medium text-muted">
@@ -598,6 +537,91 @@ const RankTierList = () => {
         </div>
 
 
+        </div>
+
+        {/* รายละเอียดและแท็กอยู่ใต้กระดาน ให้จอแรกบนมือถือเห็นรายการที่ต้องจัดก่อน */}
+        <div className="bg-surface rounded-2xl p-3 sm:p-4 border border-line-soft">
+          <section className="editor-metadata">
+          <h2 className="min-h-11 py-2 font-bold text-sm text-ink-soft">{t('editor.details')} · {selectedHashtags.length} {t('common.tags')}</h2>
+          <div>
+            <textarea
+              aria-label={t('rank.description')}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder={t('rank.descriptionPh')}
+              rows={2}
+              className="w-full bg-surface-glass/80 border border-line-soft rounded-xl p-3 text-sm text-ink outline-none focus:ring-1 focus:ring-brand resize-none placeholder-muted transition-all"
+            />
+          </div>
+
+          {/* Hashtags Section (always open and clean, no accordion) */}
+          <div className="pt-2 border-t border-line-soft/60 flex flex-col gap-2.5">
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-ink-soft uppercase tracking-wider">
+                <Hash size={13} className="text-highlight" />
+                <span>{t('rank.searchAddHashtags')}</span>
+              </label>
+              {selectedHashtags.length > 0 && (
+                <span className="text-[11px] font-medium text-muted">
+                  {selectedHashtags.length} {t('common.tags')}
+                </span>
+              )}
+            </div>
+
+            {/* Selected Hashtags + Tag Input in unified capsule */}
+            <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-surface-glass/80 border border-line-soft focus-within:ring-1 focus-within:ring-brand transition-all">
+              {selectedHashtags.map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-highlight/15 text-highlight border border-highlight/30 text-xs font-bold rounded-lg shadow-xs"
+                >
+                  {tag.startsWith('#') ? tag : `#${tag}`}
+                  <button
+                    type="button"
+                    onClick={() => toggleHashtag(tag)}
+                    className="hover:text-status-error ml-0.5 font-bold transition-colors cursor-pointer text-sm leading-none"
+                    aria-label={t('rank.removeTag', { tag })}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+
+              <input
+                aria-label={t('rank.searchAddHashtags')}
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={handleTagInputKeyDown}
+                placeholder={selectedHashtags.length === 0 ? t('rank.addTagsPh') : t('rank.addMoreTagsPh')}
+                className="flex-1 min-w-[140px] bg-transparent border-none px-2 py-1 text-xs text-ink outline-none placeholder-muted"
+              />
+            </div>
+
+            {/* Suggested Tags */}
+            {suggestedTags.filter((t) => !selectedHashtags.includes(t)).length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span className="text-[11px] font-semibold text-muted mr-1">
+                  {t('rank.suggestedTags')}
+                </span>
+                {suggestedTags
+                  .filter((t) => !selectedHashtags.includes(t))
+                  .slice(0, 8)
+                  .map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => toggleHashtag(tag)}
+                      className="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border border-line-soft/80 bg-surface-glass text-ink-soft hover:bg-surface hover:text-brand hover:border-brand/30 active:scale-95 cursor-pointer"
+                    >
+                      + {tag.startsWith('#') ? tag : `#${tag}`}
+                    </button>
+                  ))}
+              </div>
+            )}
+          </div>
+
+          </section>
         </div>
 
         {/* Footer */}

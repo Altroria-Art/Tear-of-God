@@ -133,6 +133,7 @@ const CreateTierList = () => {
   const [tagResults, setTagResults] = useState([]);
   const [isSearchingTags, setIsSearchingTags] = useState(false);
 
+  const publishedRef = useRef(false); // โพสต์แล้ว ห้ามเขียนร่างกลับตอนออกจากหน้า
   // 📍 [ใหม่]: autosave ทุกครั้งที่ข้อมูลที่ต้องจำเปลี่ยน (title/description/hashtags/items/tiers)
   useEffect(() => {
     // Keep typing and large Generate batches responsive; persist shortly after
@@ -150,6 +151,7 @@ const CreateTierList = () => {
     }, 180);
 
     const flushOnExit = () => {
+      if (publishedRef.current) return;
       saveDraft({
         version: DRAFT_VERSION,
         title,
@@ -468,11 +470,12 @@ const CreateTierList = () => {
     if (error) {
       toast.error(t('create.errGeneric', { msg: error }));
     } else {
+      publishedRef.current = true;
       clearDraft(); // 📍 [ใหม่]: publish สำเร็จ → ล้าง draft ใน localStorage
-      toast.success(t('create.successPublish'));
+      if (!data?.id) toast.success(t('create.successPublish'));
       // 📍 จำโพสต์ที่เพิ่ง publish ไว้ ให้ Home Feed ดันขึ้นการ์ดแรก (transient — รีหน้าแล้วหาย)
       markLastPublished(data?.id, currentUser.id);
-      navigate(data?.id ? `/post/${encodeURIComponent(data.id)}` : '/');
+      navigate(data?.id ? `/post/${encodeURIComponent(data.id)}` : '/', { state: { justPublished: true } });
     }
   };
 

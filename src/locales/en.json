@@ -92,7 +92,7 @@
     "trending": "Your ranking is trending: “{{title}}”",
     "community_average": "The community ranking changed for “{{title}}”",
     "like_digest": "Your rankings got {{count}} likes today",
-    "duel": "{{name}} dueled your topic “{{title}}”",
+    "duel": "{{name}} compared picks with you on “{{title}}”",
     "aTierList": "ranking",
     "new": "New notification",
     "delete": "Delete notification"
@@ -108,6 +108,10 @@
     "duelResult": "Your taste match",
     "matchPercent": "{{score}}% MATCH",
     "tasteSummary": "Your ranking is {{score}}% similar to @{{name}}",
+    "tasteSummaryPublic": "@{{a}} and @{{b}} have {{score}}% similar rankings",
+    "useExisting": "Compare with my ranking",
+    "useExistingHint": "You already ranked this topic. Compare with that ranking now.",
+    "noExistingRanking": "We couldn't find your earlier ranking. Rank this topic again when you can, then compare.",
     "communityMatch": "Match with the community",
     "you": "You",
     "notEnoughCommunity": "Not enough rankings to compare yet",
@@ -604,6 +608,11 @@
     "tasteSummaryHelp": "Your topics and favorites from these rankings"
   },
   "post": {
+    "publishedTitle": "Posted! 🎉",
+    "publishedHint": "Send it to a friend and see if you agree.",
+    "publishedShare": "Share with friends",
+    "publishedStory": "Save as a story image",
+    "publishedCompare": "See how others ranked it",
     "deleteComment": "Delete comment",
     "deletingComment": "Deleting...",
     "confirmDeleteComment": "Delete this comment? Other people’s replies will stay.",
@@ -1230,9 +1239,9 @@
     "tapHelp": "Tap an item to pick a tier. Tap again to move it."
   },
   "cooldown": {
-    "activeBanner": "You ranked this topic recently. You can post another ranking or comparison in {{time}}.",
+    "activeBanner": "You ranked this topic recently. You can rank it again in {{time}}. You can still compare your ranking with friends.",
     "activeNotice": "You can post again in {{time}}",
-    "activeWarning": "One ranking or comparison per topic every 7 days. Try again in {{time}}.",
+    "activeWarning": "One ranking per topic every 7 days. Try again in {{time}}.",
     "buttonDisabled": "Try again in {{time}}",
     "days": "days",
     "hours": "hours",

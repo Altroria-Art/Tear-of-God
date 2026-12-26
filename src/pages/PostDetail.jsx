@@ -4,10 +4,11 @@ import TopicRankActions from '../components/template/TopicRankActions';
 import { useState, useEffect, useRef } from 'react'
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom'
 import { Download, Flag, Trash2, Swords } from 'lucide-react'
-import { loginPath } from '../lib/utils/navigation'
+import useStartDuel from '../lib/community/useStartDuel'
 import ActionButton from '../components/feed/ActionButton'
 import TierRow from '../components/feed/TierRow'
 import AboutTemplateCard from '../components/post/AboutTemplateCard'
+import PublishedBanner from '../components/post/PublishedBanner'
 import CommentSection from '../components/post/CommentSection'
 import Avatar from '../components/ui/Avatar'
 import { ArrowLeftIcon, CommentIcon, ShareIcon, ThumbsDownIcon, ThumbsUpIcon } from '../components/ui/Icons'
@@ -53,6 +54,9 @@ function PostDetailContent() {
   // M4-C1: หน้านี้มี 1 ranking — guard กันกดซ้ำระหว่าง pending, resolve/reject แล้วกดใหม่ได้
   const voteGuardRef = useRef(null)
   if (!voteGuardRef.current) voteGuardRef.current = createPendingGuard()
+  const [justPublished, setJustPublished] = useState(() => !!location.state?.justPublished)
+  // เทียบกับเจ้าของโพสต์นี้ ไม่ใช่เจ้าของหัวข้อ
+  const startDuel = useStartDuel({ templateId: post?.templateId, opponentRankingId: postId })
   const [reportOpen, setReportOpen] = useState(false)
   const [reportReason, setReportReason] = useState('')
   const [reporting, setReporting] = useState(false)
@@ -264,20 +268,6 @@ function PostDetailContent() {
     }
   }
 
-  const handleDuelPost = () => {
-    if (!post?.templateId) return
-    if (!currentUser) {
-      toast.warning(t('duel.warnLoginDuel'))
-      navigate(loginPath(`/rank?template=${encodeURIComponent(post.templateId)}&mode=duel`))
-      return
-    }
-    const creatorId = template?.creator_id || template?.profile?.id
-    if (creatorId && currentUser.id === creatorId) {
-      toast.warning(t('duel.warnSelfDuel'))
-      return
-    }
-    navigate(`/rank?template=${encodeURIComponent(post.templateId)}&mode=duel`)
-  }
 
   const handleExport = async () => {
     setModal('export');
@@ -379,6 +369,15 @@ function PostDetailContent() {
           <BackButton fallback="/" className="inline-flex h-11 w-11 items-center justify-center border border-line-soft text-ink-soft transition-colors hover:bg-surface">
             <ArrowLeftIcon className="h-5 w-5" />
           </BackButton>
+
+          {justPublished && isOwner && (
+            <PublishedBanner
+              templateId={post.templateId}
+              onShare={() => setModal('share')}
+              onSaveImage={() => setModal('story')}
+              onClose={() => setJustPublished(false)}
+            />
+          )}
 
           <article className="post-ranking-v2 mt-3 p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -538,12 +537,12 @@ function PostDetailContent() {
                 <ActionButton icon={CommentIcon} count={stats.comments} label={t('post.comments')} onClick={handleCommentClick} />
               </div>
               <div className="ml-auto flex flex-wrap items-center gap-3">
-                {post.templateId && (
+                {post.templateId && !isOwner && (
                   <ActionButton
                     icon={Swords}
                     showLabel
                     label={t('duel.duelButton')}
-                    onClick={handleDuelPost}
+                    onClick={startDuel}
                     activeClass="hover:text-highlight"
                   />
                 )}
@@ -559,7 +558,8 @@ function PostDetailContent() {
 
           <ShareExportModal
             open={modal !== null}
-            mode={modal}
+            mode={modal === 'story' ? 'export' : modal}
+            initialFormat={modal === 'story' ? 'story' : undefined}
             onClose={() => setModal(null)}
             link={shareUrl(`/post/${postId}`)}
             preview={

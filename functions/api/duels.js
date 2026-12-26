@@ -34,6 +34,88 @@ const jsonResponse = (data, status = 200) =>
     },
   });
 
+// Statements that post the challenger's new ranking together with its community scores.
+function newRankingStatements(db, { rankingId, currentUserId, template, tiersDef, tierIndexByLabel, items, body }) {
+  const statements = [];
+  const rankingTitle = typeof body.title === 'string' && body.title.trim()
+    ? body.title.trim().slice(0, 200)
+    : `${template.title} (Duel)`;
+  const rankingDescription = typeof body.description === 'string'
+    ? body.description.trim().slice(0, 5000)
+    : '';
+
+  // Insert Challenger's ranking
+  statements.push(
+    db
+      .prepare(
+        `INSERT INTO rankings (id, template_id, title, description, hashtags, user_id, last_activity_at)
+         VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`
+      )
+      .bind(
+        rankingId,
+        template.id,
+        rankingTitle,
+        rankingDescription,
+        template.hashtags || '',
+        currentUserId
+      )
+  );
+
+  // Insert ranking items
+  const rankingItemsPayload = items.map((item, index) => ({
+    id: crypto.randomUUID(),
+    item_id: String(item.item_id),
+    tier: String(item.tier),
+    position: typeof item.position === 'number' ? item.position : index,
+  }));
+
+  statements.push(
+    db
+      .prepare(
+        `INSERT INTO ranking_items (id, ranking_id, item_id, tier, position)
+         SELECT json_extract(value, '$.id'), ?1, json_extract(value, '$.item_id'),
+                json_extract(value, '$.tier'), CAST(json_extract(value, '$.position') AS INTEGER)
+         FROM json_each(?2)`
+      )
+      .bind(rankingId, JSON.stringify(rankingItemsPayload))
+  );
+
+  // Insert frozen scores for community average
+  const tierCount = tiersDef.length;
+  const scoreItemsPayload = items.map((item) => {
+    const idx = tierIndexByLabel[String(item.tier)];
+    return {
+      id: crypto.randomUUID(),
+      item_id: String(item.item_id),
+      tier_index: idx,
+      score: tierCount - idx,
+    };
+  });
+
+  if (scoreItemsPayload.length > 0) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO ranking_item_scores (id, ranking_id, template_id, item_id, tier_index, score)
+           SELECT json_extract(value, '$.id'), ?1, ?2, json_extract(value, '$.item_id'),
+                  CAST(json_extract(value, '$.tier_index') AS INTEGER),
+                  CAST(json_extract(value, '$.score') AS INTEGER)
+           FROM json_each(?3)`
+        )
+        .bind(rankingId, template.id, JSON.stringify(scoreItemsPayload))
+    );
+  }
+
+  // Increment template use_count
+  statements.push(
+    db
+      .prepare('UPDATE templates SET use_count = use_count + 1 WHERE id = ?')
+      .bind(template.id)
+  );
+
+  return statements;
+}
+
 export async function onRequestPost({ request, env, data: auth }) {
   const currentUserId = auth?.user?.id;
   const db = env.tear_of_god_db;
@@ -55,10 +137,15 @@ export async function onRequestPost({ request, env, data: auth }) {
     }
 
     templateId = assertId(body.template_id, 'template_id');
-    if (!Array.isArray(body.items) || !body.items.length || body.items.length > INPUT_LIMITS.items) {
+    const opponentRankingId = body.opponent_ranking_id == null
+      ? null
+      : assertId(body.opponent_ranking_id, 'opponent_ranking_id');
+    // Without items, the comparison uses the ranking this person already posted.
+    const useExisting = body.items === undefined;
+    if (!useExisting && (!Array.isArray(body.items) || !body.items.length || body.items.length > INPUT_LIMITS.items)) {
       return jsonResponse({ success: false, error: `Ranking must contain 1-${INPUT_LIMITS.items} items` }, 400);
     }
-    const items = body.items.map((item, index) => {
+    let items = useExisting ? [] : body.items.map((item, index) => {
       if (!isPlainObject(item)) throw new RequestError(`items[${index}] must be an object`);
       return {
         item_id: assertString(item.item_id, `items[${index}].item_id`, { min: 1, max: INPUT_LIMITS.itemName, trim: true }),
@@ -82,21 +169,43 @@ export async function onRequestPost({ request, env, data: auth }) {
       return jsonResponse({ success: false, error: 'Template not found' }, 404);
     }
 
-    const ownerId = template.creator_id;
+    // The opponent is the author of the chosen post, or the topic owner when no post was chosen.
+    // duels.owner_id and duels.owner_ranking_id hold the opponent in both cases.
+    const opponentRanking = opponentRankingId && await db
+      .prepare('SELECT id, user_id FROM rankings WHERE id = ? AND template_id = ?')
+      .bind(opponentRankingId, templateId)
+      .first();
+    if (opponentRankingId && !opponentRanking) {
+      return jsonResponse({ success: false, error: 'Post not found' }, 404);
+    }
+
+    const ownerId = opponentRanking ? opponentRanking.user_id : template.creator_id;
     if (!ownerId) {
       return jsonResponse({ success: false, error: 'Template has no owner to duel' }, 400);
     }
 
     if (ownerId === currentUserId) {
       return jsonResponse(
-        { success: false, error: 'Cannot duel your own template' },
+        { success: false, error: opponentRanking ? 'Cannot duel your own ranking' : 'Cannot duel your own template' },
         400
       );
     }
 
-    const cooldown = await checkTemplateCooldown(db, templateId, currentUserId);
-    if (cooldown.active) {
-      return cooldownResponse(templateId, cooldown.cooldownUntil, cooldown.remainingSeconds);
+    let existingRankingId = null;
+    if (useExisting) {
+      const current = await db
+        .prepare('SELECT current_ranking_id FROM template_user_contributions WHERE template_id = ? AND user_id = ?')
+        .bind(templateId, currentUserId)
+        .first();
+      existingRankingId = current?.current_ranking_id || null;
+      if (!existingRankingId) {
+        return jsonResponse({ success: false, code: 'RANKING_REQUIRED', error: 'Rank this topic first' }, 409);
+      }
+    } else {
+      const cooldown = await checkTemplateCooldown(db, templateId, currentUserId);
+      if (cooldown.active) {
+        return cooldownResponse(templateId, cooldown.cooldownUntil, cooldown.remainingSeconds);
+      }
     }
 
     // 2. Parse & validate template tiers
@@ -132,9 +241,9 @@ export async function onRequestPost({ request, env, data: auth }) {
       return jsonResponse({ success: false, error: 'Ranking item does not belong to this template' }, 400);
     }
 
-    // 3. Fetch Owner's original placements
-    // Priority: Owner's first published ranking on this template
-    const ownerRanking = await db
+    // 3. Fetch the opponent's placements
+    // Priority: the chosen post, then the topic owner's first published ranking
+    const ownerRanking = opponentRanking || await db
       .prepare(
         'SELECT id FROM rankings WHERE template_id = ? AND user_id = ? ORDER BY created_at ASC LIMIT 1'
       )
@@ -155,8 +264,8 @@ export async function onRequestPost({ request, env, data: auth }) {
       ownerPlacements = results || [];
     }
 
-    // Fallback: Default placements defined in template_items
-    if (ownerPlacements.length === 0) {
+    // Fallback: Default placements defined in template_items, which belong to the topic owner
+    if (ownerPlacements.length === 0 && !opponentRanking) {
       const { results } = await db
         .prepare(
           'SELECT item_id, tier, position FROM template_items WHERE template_id = ? AND tier IS NOT NULL'
@@ -164,6 +273,25 @@ export async function onRequestPost({ request, env, data: auth }) {
         .bind(templateId)
         .all();
       ownerPlacements = results || [];
+    }
+
+    if (useExisting) {
+      // The same pair of posts always gives the same result, so show it instead of notifying again.
+      const previous = await db
+        .prepare(
+          `SELECT id FROM duels
+           WHERE challenger_id = ? AND challenger_ranking_id = ? AND owner_id = ? AND owner_ranking_id IS ?
+           LIMIT 1`
+        )
+        .bind(currentUserId, existingRankingId, ownerId, ownerRankingId)
+        .first();
+      if (previous) return jsonResponse({ success: true, data: { id: previous.id } });
+
+      const { results } = await db
+        .prepare('SELECT item_id, tier, position FROM ranking_items WHERE ranking_id = ?')
+        .bind(existingRankingId)
+        .all();
+      items = results || [];
     }
 
     // 4. Calculate similarity between Challenger (A) and Owner (B)
@@ -218,86 +346,14 @@ export async function onRequestPost({ request, env, data: auth }) {
       );
     }
 
-    // 6. Save Challenger's ranking & Duel record in atomic transaction
-    const rankingId = crypto.randomUUID();
+    // 6. Save the duel, and the challenger's new ranking if there is one, in one transaction
+    const rankingId = existingRankingId || crypto.randomUUID();
     const duelId = crypto.randomUUID();
     const statements = [];
 
-    const rankingTitle = typeof body.title === 'string' && body.title.trim()
-      ? body.title.trim().slice(0, 200)
-      : `${template.title} (Duel)`;
-    const rankingDescription = typeof body.description === 'string'
-      ? body.description.trim().slice(0, 5000)
-      : '';
-
-    // Insert Challenger's ranking
-    statements.push(
-      db
-        .prepare(
-          `INSERT INTO rankings (id, template_id, title, description, hashtags, user_id, last_activity_at)
-           VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`
-        )
-        .bind(
-          rankingId,
-          templateId,
-          rankingTitle,
-          rankingDescription,
-          template.hashtags || '',
-          currentUserId
-        )
-    );
-
-    // Insert ranking items
-    const rankingItemsPayload = items.map((item, index) => ({
-      id: crypto.randomUUID(),
-      item_id: String(item.item_id),
-      tier: String(item.tier),
-      position: typeof item.position === 'number' ? item.position : index,
-    }));
-
-    statements.push(
-      db
-        .prepare(
-          `INSERT INTO ranking_items (id, ranking_id, item_id, tier, position)
-           SELECT json_extract(value, '$.id'), ?1, json_extract(value, '$.item_id'),
-                  json_extract(value, '$.tier'), CAST(json_extract(value, '$.position') AS INTEGER)
-           FROM json_each(?2)`
-        )
-        .bind(rankingId, JSON.stringify(rankingItemsPayload))
-    );
-
-    // Insert frozen scores for community average
-    const tierCount = tiersDef.length;
-    const scoreItemsPayload = items.map((item) => {
-      const idx = tierIndexByLabel[String(item.tier)];
-      return {
-        id: crypto.randomUUID(),
-        item_id: String(item.item_id),
-        tier_index: idx,
-        score: tierCount - idx,
-      };
-    });
-
-    if (scoreItemsPayload.length > 0) {
-      statements.push(
-        db
-          .prepare(
-            `INSERT INTO ranking_item_scores (id, ranking_id, template_id, item_id, tier_index, score)
-             SELECT json_extract(value, '$.id'), ?1, ?2, json_extract(value, '$.item_id'),
-                    CAST(json_extract(value, '$.tier_index') AS INTEGER),
-                    CAST(json_extract(value, '$.score') AS INTEGER)
-             FROM json_each(?3)`
-          )
-          .bind(rankingId, templateId, JSON.stringify(scoreItemsPayload))
-      );
+    if (!useExisting) {
+      statements.push(...newRankingStatements(db, { rankingId, currentUserId, template, tiersDef, tierIndexByLabel, items, body }));
     }
-
-    // Increment template use_count
-    statements.push(
-      db
-        .prepare('UPDATE templates SET use_count = use_count + 1 WHERE id = ?')
-        .bind(templateId)
-    );
 
     // Insert duel record
     statements.push(
@@ -322,7 +378,7 @@ export async function onRequestPost({ request, env, data: auth }) {
         )
     );
 
-    // Notify Owner B: "@A dueled your template"
+    // Tell the opponent that someone compared with them
     statements.push(
       db
         .prepare(
@@ -334,10 +390,10 @@ export async function onRequestPost({ request, env, data: auth }) {
     );
 
     // Push cooldown and anti-pumping contribution record
-    statements.push(recordContributionStatement(db, templateId, currentUserId, rankingId));
+    if (!useExisting) statements.push(recordContributionStatement(db, templateId, currentUserId, rankingId));
 
     await db.batch(statements);
-    await evictCommunityCache(request, templateId);
+    if (!useExisting) await evictCommunityCache(request, templateId);
 
     return jsonResponse(
       {
@@ -390,7 +446,8 @@ export async function onRequestGet({ request, env }) {
              c.username AS challenger_username, c.avatar_url AS challenger_avatar_url,
              o.username AS owner_username, o.avatar_url AS owner_avatar_url,
              t.title AS template_title, t.description AS template_description,
-             t.hashtags AS template_hashtags, t.tiers AS template_tiers
+             t.hashtags AS template_hashtags, t.tiers AS template_tiers,
+             t.creator_id AS template_creator_id
            FROM duels d
            JOIN profiles c ON c.id = d.challenger_id
            JOIN profiles o ON o.id = d.owner_id
@@ -424,7 +481,8 @@ export async function onRequestGet({ request, env }) {
           .bind(duel.owner_ranking_id)
           .all();
         ownerItems = results || [];
-      } else {
+      } else if (duel.owner_id === duel.template_creator_id) {
+        // Default placements are the topic owner's; never show them as someone else's.
         const { results } = await db
           .prepare('SELECT item_id, tier, position FROM template_items WHERE template_id = ? AND tier IS NOT NULL')
           .bind(duel.template_id)

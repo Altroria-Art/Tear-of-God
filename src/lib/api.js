@@ -1041,12 +1041,12 @@ export async function resetPassword({ token, email, code, password }) {
 // ส่วนที่ 8: ระบบดวลรสนิยม (Duel System)
 // ==========================================
 
-export async function submitDuel({ template_id, items, title, description }) {
+export async function submitDuel({ template_id, opponent_ranking_id, items, title, description }) {
   try {
     const response = await apiFetch(`${API_URL}/api/duels`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ template_id, items, title, description }),
+      body: JSON.stringify({ template_id, opponent_ranking_id, items, title, description }),
     });
     const result = await readApiResponse(response);
     return result;

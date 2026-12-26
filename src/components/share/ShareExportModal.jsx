@@ -76,6 +76,7 @@ export default function ShareExportModal({
   open,
   onClose,
   mode, // 'share' | 'export'
+  initialFormat = 'landscape', // ขนาดรูปที่เลือกไว้ให้ตอนเปิด
   link, // สำหรับ share
   preview, // สำหรับ export: React element ของการ์ดที่จะ capture
   filename, // สำหรับ export
@@ -97,10 +98,10 @@ export default function ShareExportModal({
     if (open) {
       setExportTheme(isLightMode ? 'light' : 'dark');
       setCopied(null);
-      setImageFormat('landscape');
+      setImageFormat(initialFormat);
       setShareCardOpen(false);
     }
-  }, [open, isLightMode]);
+  }, [open, isLightMode, initialFormat]);
 
   useEffect(() => {
     return () => {

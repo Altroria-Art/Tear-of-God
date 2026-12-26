@@ -29,7 +29,7 @@
 | หน้าหัวข้อ / ค่าเฉลี่ยชุมชน | `pages/TemplateDetailPage.jsx`, `CommunityAveragePage.jsx` | `api/templates.js`, `lib/community-average.js` |
 | ค้นหา / Discover / แฮชแท็ก | `pages/Discover.jsx`, `PopularHashtags.jsx` | `api/discover-*.js`, `api/hashtags.js` |
 | โปรไฟล์ / ติดตาม / ป้าย | `pages/Profile.jsx`, `components/user/` | `api/users.js`, `api/follows.js`, `lib/badges.js` |
-| ดวลรสนิยม | `pages/DuelResultPage.jsx` | `api/duels.js`, `lib/similarity.js` |
+| ดวลรสนิยม | `pages/DuelResultPage.jsx`, `lib/community/useStartDuel.js` | `api/duels.js`, `lib/similarity.js` |
 | แจ้งเตือน | `components/layout/NotificationMenu.jsx` | `api/notifications.js`, `lib/notifications.js` |
 | หลังบ้าน (แอดมิน) | `pages/admin/`, `components/admin/` | `api/admin/` |
 | อัปโหลดรูป | `lib/profile/avatarUpload.js` | `api/upload.js` |

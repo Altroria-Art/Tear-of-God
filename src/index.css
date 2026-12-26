@@ -1203,3 +1203,8 @@ html[lang="th"] :is(.sticker,.home-demo-caption,.discover-kicker,.quick-add-pane
   .home-demo-item { flex:1; min-width:0; justify-content:center; gap:.3rem; margin:0; padding:.2rem; border:0; border-radius:0; box-shadow:none; font-size:.75rem; }
   .home-demo-item > span:last-child { display:none; }
 }
+
+/* กล่องชวนแชร์หลังโพสต์ */
+.published-banner { position:relative; padding:1rem 3.25rem 1.15rem 1rem; border:2px solid var(--color-acid-ink); border-radius:.75rem; background:var(--color-pop-violet); color:var(--color-acid-ink); box-shadow:4px 4px 0 var(--color-line); }
+.published-banner-close { position:absolute; top:.25rem; right:.25rem; display:grid; place-items:center; width:44px; height:44px; color:inherit; }
+.published-banner .opinion-secondary { border-color:var(--color-acid-ink); background:transparent; color:var(--color-acid-ink); }

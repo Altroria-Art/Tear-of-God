@@ -40,7 +40,7 @@ export function apiErrorMessage(error, { code, status, t }) {
     [/Template not found|ไม่พบเทมเพลต|เทมเพลตไม่มี/i, 'topicMissing'],
     [/Duel not found/i, 'duelMissing'],
     [/ไม่พบผู้ใช้/i, 'userMissing'],
-    [/โพสต์ไม่มี|^Not found$/i, 'postMissing'],
+    [/โพสต์ไม่มี|^(?:Post )?Not found$/i, 'postMissing'],
     [/Tier labels must be unique/i, 'tierNamesUnique'],
     [/Ranking items must be unique/i, 'itemsUnique'],
     [/unknown tier|no valid tiers|no owner to duel/i, 'rankingInvalid'],
