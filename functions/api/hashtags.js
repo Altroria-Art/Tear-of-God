@@ -6,7 +6,7 @@
 // ใช้ bound params ตายตัว 3 ตัว (q, limit, offset) ไม่ว่าจะมี template กี่แถวก็ตาม
 // (ดู docs/features/feature-discover-view-all-pages.md §6 เรื่องลิมิต 100 bound params ของ D1)
 // ==========================================
-import { internalErrorResponse } from '../lib/request-guard.js';
+import { consumeHeavyRead, internalErrorResponse, rateLimitResponse } from '../lib/request-guard.js';
 
 // Bumped whenever the catalog's shape/TTL policy changes so deployments
 // invalidate every previously-cached entry at once (the Cache API has no
@@ -16,10 +16,13 @@ import { internalErrorResponse } from '../lib/request-guard.js';
 const CATALOG_CACHE_VERSION = 'v2';
 
 export async function onRequestGet(context) {
-  const url = new URL(context.request.url);
-  // Only public catalog data. Normalize aliases/parameter ordering without
-  // changing filter semantics; cookies never participate in this cache.
-  url.pathname = '/api/hashtags';
+  const requested = new URL(context.request.url).searchParams;
+  // Only public catalog data, keyed by the parameters this endpoint reads. Unknown
+  // ones are dropped so they cannot create a fresh D1 query on every request.
+  const url = new URL('/api/hashtags', context.request.url);
+  for (const name of ['q', 'limit', 'page', 'sort', 'suggest']) {
+    if (requested.has(name)) url.searchParams.set(name, requested.get(name));
+  }
   url.searchParams.set('catalog', CATALOG_CACHE_VERSION);
   url.searchParams.sort();
   const cacheKey = new Request(url, { method: 'GET' });
@@ -37,6 +40,10 @@ export async function onRequestGet(context) {
     }
   } catch { /* Cache availability must never affect catalog access. */ }
 
+  if (requested.get('suggest') !== '1') {
+    const gate = consumeHeavyRead(context.request, context.data?.user?.id);
+    if (!gate.allowed) return rateLimitResponse(gate);
+  }
   const response = await queryHashtags(context);
   if (cache && response.ok) {
     const ttl = Number(/max-age=(\d+)/.exec(response.headers.get('Cache-Control') || '')?.[1]);

@@ -3,6 +3,7 @@ import { prioritizeUnseen } from '../lib/feed-refresh.js';
 import { feedCommunityStats } from '../lib/community-cache.js';
 import { homeFeed } from '../lib/home-feed.js';
 import { templateDeleteStatements } from '../lib/templateDelete.js';
+import { hasForeignItem } from '../lib/template-items.js';
 import {
   checkTemplateCooldown,
   isCooldownConflict,
@@ -23,6 +24,7 @@ import {
   assertId,
   assertInteger,
   assertString,
+  consumeHeavyRead,
   consumeMemoryRateLimit,
   isPlainObject,
   rateLimitResponse,
@@ -258,6 +260,11 @@ export async function onRequest(context) {
         const isToday = url.searchParams.get('today') === '1' || url.searchParams.get('time') === 'today';
         if (feedType && !authorId && !templateId && !hashtag && !sort && !url.searchParams.has('days') && !isToday && url.searchParams.get('mine') !== '1') {
           return await homeFeed(context, feedType);
+        }
+        // ลิสต์รวมทั้งเว็บ (ไม่เจาะจงคนหรือหัวข้อ) อ่านหลายแถวและไม่มีแคช จึงนับโควตาคำขอหนัก
+        if (!authorId && !templateId) {
+          const gate = consumeHeavyRead(request, currentUserId);
+          if (!gate.allowed) return rateLimitResponse(gate);
         }
         // seed สุ่มจาก client (ใหม่ทุก mount) → ลำดับเปลี่ยนทุก reload แต่คงที่ใน session.
         // อันเป็น 0 = deterministic เหมือนเดิม (default)
@@ -1082,6 +1089,9 @@ r.created_at DESC, r.id DESC`;
       const tierCount = tiersDef?.length || 0;
       if (tierCount && cleanItems.some(item => tierIndexByLabel[item.tier] === undefined)) {
         return jsonResponse({ success: false, error: 'Ranking item references an unknown tier' }, 400);
+      }
+      if (cleanPayload.template_id && await hasForeignItem(db, cleanPayload.template_id, cleanItems)) {
+        return jsonResponse({ success: false, error: 'Ranking item does not belong to this template' }, 400);
       }
 
       // 📍 [ใหม่]: publish จากหน้า Create จะส่ง `template` มาด้วย → สร้าง Template + template_items

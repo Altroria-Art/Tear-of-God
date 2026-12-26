@@ -70,6 +70,8 @@ try {
       cacheControl: response.headers.get('Cache-Control') };
   }
 
+  const measureFresh = window => { entries.clear(); return measure(window); };
+
   const now = await measure('now');
   assert.equal(now.status, 200);
   assert.equal(now.body.window, 'now');
@@ -84,7 +86,7 @@ try {
   const warm = await measure('now');
   assert.equal(warm.reads, 0, 'Public cache prevents repeat D1 reads');
   assert.deepEqual(warm.body, now.body);
-  assert((await measure('now', { 'Cache-Control': 'no-cache' })).reads > 0, 'Explicit bypass refreshes Pulse');
+  assert.equal((await measure('now', { 'Cache-Control': 'no-cache' })).reads, 0, 'A request header cannot force D1 reads');
   const today = await measure('today');
   assert.equal(today.body.active_rankings, 4);
   assert.equal(today.cacheControl, 'public, max-age=300');
@@ -114,7 +116,7 @@ try {
   await db.prepare(`WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<1000)
     INSERT INTO votes(id,ranking_id,user_id,vote_type,created_at)
     SELECT 'old-vote-'||n,'now','old-user-'||n,'like',datetime('now','-30 days') FROM seq`).run();
-  const historic = await measure('now', { 'Cache-Control': 'no-cache' });
+  const historic = await measureFresh('now');
   assert.equal(historic.body.topics[0].comments, 1);
   assert.equal(historic.body.topics[0].reactions, 1);
   assert(historic.reads < 250, `Time-range indexes must skip 2,000 historic interactions (${historic.reads} reads)`);
@@ -124,17 +126,17 @@ try {
   await db.prepare('DELETE FROM rankings').run();
   await db.prepare('INSERT INTO rankings(id,title,user_id,template_id,hashtags,created_at) VALUES (?,?,?,?,?,?)')
     .bind('quiet-today', 'Today only', 'a', 'food', '#Food', hoursAgo(12)).run();
-  const fallbackToday = await measure('now', { 'Cache-Control': 'no-cache' });
+  const fallbackToday = await measureFresh('now');
   assert.equal(fallbackToday.body.window, 'today');
   assert.equal(fallbackToday.body.fallback_from, 'now');
   await db.prepare('DELETE FROM rankings').run();
   await db.prepare('INSERT INTO rankings(id,title,user_id,template_id,hashtags,created_at) VALUES (?,?,?,?,?,?)')
     .bind('quiet-week', 'Week only', 'a', 'food', '#Food', hoursAgo(72)).run();
-  const fallbackWeek = await measure('today', { 'Cache-Control': 'no-cache' });
+  const fallbackWeek = await measureFresh('today');
   assert.equal(fallbackWeek.body.window, 'week');
   assert.equal(fallbackWeek.body.fallback_from, 'today');
   await db.prepare('DELETE FROM rankings').run();
-  const empty = await measure('now', { 'Cache-Control': 'no-cache' });
+  const empty = await measureFresh('now');
   assert.equal(empty.body.window, 'week');
   assert.equal(empty.body.active_rankings, 0);
   assert.deepEqual(empty.body.topics, []);
@@ -142,7 +144,7 @@ try {
   await db.prepare(`WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<2000)
     INSERT INTO rankings(id,title,user_id,template_id,hashtags,created_at)
     SELECT printf('bulk%04d',n),'Bulk '||n,'a','food','#Food',datetime('now','-'||n||' minutes') FROM seq`).run();
-  const bounded = await measure('now', { 'Cache-Control': 'no-cache' });
+  const bounded = await measureFresh('now');
   assert.equal(bounded.body.sampled, true);
   assert(bounded.body.active_rankings <= 80);
   assert(bounded.reads < 1000, `Index-backed bounded query read ${bounded.reads} rows from 2,000 rankings`);

@@ -17,7 +17,7 @@ export async function onRequestGet(context) {
     const ids = [...new Set(raw.map(id => assertId(id, 'ids')))];
     const key = new URL('/api/__discover_boards_v2', url);
     key.searchParams.set('ids', [...ids].sort().join(','));
-    return await publicResponseCache(context, new Request(key), 10, () => loadBoards(context.env, ids));
+    return await publicResponseCache(context, new Request(key), 10, () => loadBoards(context.env, ids), { heavy: true });
   } catch (error) {
     const invalid = requestErrorResponse(error);
     if (invalid) return invalid;

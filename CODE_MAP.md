@@ -24,7 +24,7 @@
 | สมัคร / ล็อกอิน / ลืมรหัส | `pages/Login.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx` | `api/auth.js`, `lib/session.js` |
 | ฟีดหน้าแรก | `pages/HomeFeed.jsx` | `api/rankings.js`, `lib/home-feed.js`, `lib/pool-cache.js` |
 | สร้างหัวข้อใหม่ | `pages/Create.jsx` | `api/rankings.js` |
-| จัดอันดับจากหัวข้อ | `pages/RankTierList.jsx` | `api/rankings.js`, `lib/cooldown.js` |
+| จัดอันดับจากหัวข้อ | `pages/RankTierList.jsx` | `api/rankings.js`, `lib/cooldown.js`, `lib/template-items.js` |
 | หน้าโพสต์ / คอมเมนต์ / โหวต | `pages/PostDetail.jsx`, `components/post/` | `api/comments.js`, `api/votes.js` |
 | หน้าหัวข้อ / ค่าเฉลี่ยชุมชน | `pages/TemplateDetailPage.jsx`, `CommunityAveragePage.jsx` | `api/templates.js`, `lib/community-average.js` |
 | ค้นหา / Discover / แฮชแท็ก | `pages/Discover.jsx`, `PopularHashtags.jsx` | `api/discover-*.js`, `api/hashtags.js` |

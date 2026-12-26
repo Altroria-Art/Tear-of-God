@@ -56,7 +56,8 @@ try {
   let queries = 0, reads = 0;
   const traced = { prepare(sql) { const wrap = statement => ({ bind: (...args) => wrap(statement.bind(...args)), all: async () => { const result = await statement.all(); queries++; reads += result.meta.rows_read; return result; } }); return wrap(db.prepare(sql)); } };
   async function request(ids, { user, fresh = false, counters = false } = {}) {
-    const context = { request: new Request('https://test/api/discover-boards?ids=' + encodeURIComponent(ids), { headers: { ...(user ? { Cookie: `session=${user}` } : {}), ...(fresh ? { 'Cache-Control': 'no-cache' } : {}) } }), env: { tear_of_god_db: traced, TEMPLATE_USAGE_COUNTERS: counters ? 'true' : 'false' }, data: { user: user ? { id: user } : null } };
+    if (fresh) entries.clear();
+    const context = { request: new Request('https://test/api/discover-boards?ids=' + encodeURIComponent(ids), { headers: { ...(user ? { Cookie: `session=${user}` } : {}) } }), env: { tear_of_god_db: traced, TEMPLATE_USAGE_COUNTERS: counters ? 'true' : 'false' }, data: { user: user ? { id: user } : null } };
     context.next = () => onRequestGet(context);
     const response = await middleware(context);
     return { status: response.status, body: await response.json(), headers: response.headers };

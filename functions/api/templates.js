@@ -27,7 +27,7 @@ export async function onRequestGet(context) {
   keyUrl.searchParams.sort();
   try {
     const response = await publicResponseCache(context, new Request(keyUrl), suggest ? 60 : 10,
-      () => queryTemplates({ ...context, data: { ...context.data, user: null } }));
+      () => queryTemplates({ ...context, data: { ...context.data, user: null } }), { heavy: !suggest });
     const viewerId = context.data?.user?.id;
     if (!response.ok || suggest || !viewerId) return response;
     const payload = await response.json();
@@ -314,15 +314,17 @@ async function queryTemplates(context) {
       // Community Average: อ่านจาก ranking_item_scores (บันทึกคะแนน freeze ตอนสร้าง) แล้ว
       // aggregate ตามช่วงเวลาที่ขอ — score เก็บค่า "แถวบนสุด = สูงสุด" อยู่แล้ว ไม่ต้อง map label ซ้ำ
 
-      let whereSql = ` WHERE ris.template_id = ?`;
+      // Start from this topic's contributors. current_ranking_id has no index, so starting from
+      // the scores would read every contributor on the site once per score.
+      let whereSql = ` WHERE tuc.template_id = ?`;
       const whereParams = [templateId];
       if (period?.from) { whereSql += ` AND ris.created_at >= ?`; whereParams.push(period.from); }
       if (period?.to) { whereSql += ` AND ris.created_at <= ?`; whereParams.push(period.to); }
 
       const { results: histogram } = await db.prepare(
         `SELECT ris.item_id, ris.score, COUNT(*) as n
-         FROM ranking_item_scores ris
-         JOIN template_user_contributions tuc ON tuc.current_ranking_id = ris.ranking_id
+         FROM template_user_contributions tuc
+         JOIN ranking_item_scores ris ON ris.ranking_id = tuc.current_ranking_id AND +ris.template_id = tuc.template_id
          ${whereSql}
          GROUP BY ris.item_id, ris.score`
       ).bind(...whereParams).all();
@@ -348,9 +350,9 @@ async function queryTemplates(context) {
           (communityAverage?.tiers || []).some((t) => (t.items || []).length > 0);
       } else {
         const existsRow = await db.prepare(
-          `SELECT 1 AS one FROM ranking_item_scores ris
-           JOIN template_user_contributions tuc ON tuc.current_ranking_id = ris.ranking_id
-           WHERE ris.template_id = ? LIMIT 1`
+          `SELECT 1 AS one FROM template_user_contributions tuc
+           JOIN ranking_item_scores ris ON ris.ranking_id = tuc.current_ranking_id AND +ris.template_id = tuc.template_id
+           WHERE tuc.template_id = ? LIMIT 1`
         ).bind(templateId).first();
         hasCommunityAverageAllTime = tierCount > 0 && !!existsRow;
       }

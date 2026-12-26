@@ -67,7 +67,7 @@ try {
   for (const response of entries.values()) {
     assert.ok((await response.clone().json()).data.every(t => !t.is_saved), 'Shared payload has no bookmark state');
   }
-  assert.ok((await measure(templates, path, null, { 'Cache-Control': 'no-cache' })).reads > 0);
+  assert.ok((await measure(templates, path, null, { 'Cache-Control': 'no-cache' })).reads === 0, 'A request header cannot force D1 reads');
   for (const [key, response] of entries) { response.headers.set('X-Public-Expires','0'); entries.set(key,response); }
   assert.ok((await measure(templates, path)).reads > 0, 'Expired cache reloads');
   entries.clear();

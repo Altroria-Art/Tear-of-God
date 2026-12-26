@@ -77,7 +77,7 @@ export async function verifyPassword(password, stored) {
   return !!match && equal(await hashPassword(password, match[2], parseInt(match[1], 10)), stored);
 }
 
-export async function allowAuthAttempt(request, db, identity, { scope = 'auth', limit = 20, windowSeconds = 900 } = {}) {
+export async function allowAuthAttempt(request, db, identity, { scope = 'auth', limit = 20, windowSeconds = 900, totalLimit = null } = {}) {
   const now = Date.now();
   const ipGate = consumeMemoryRateLimit(`auth-ip:${scope}`, clientAddress(request), {
     limit: Math.max(limit * 4, 20),
@@ -88,11 +88,20 @@ export async function allowAuthAttempt(request, db, identity, { scope = 'auth', 
   const windowMs = windowSeconds * 1000;
   const window = Math.floor(now / windowMs);
   const expiresAt = (window + 1) * windowMs;
-  const key = await digest(`${scope}:${identity}:${window}`);
-  const [result] = await db.batch([
-    db.prepare(`INSERT INTO auth_attempts (key, attempts, expires_at) VALUES (?, 1, ?)
-      ON CONFLICT(key) DO UPDATE SET attempts = attempts + 1 RETURNING attempts`).bind(key, expiresAt),
-  ]);
+  // Returns no row, and writes nothing, once the limit is used up.
+  const consume = async (subject, max) => {
+    const key = await digest(`${scope}:${subject}:${window}`);
+    const [result] = await db.batch([
+      db.prepare(`INSERT INTO auth_attempts (key, attempts, expires_at) VALUES (?1, 1, ?2)
+        ON CONFLICT(key) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?3 RETURNING attempts`).bind(key, expiresAt, max),
+    ]);
+    return result.results.length > 0;
+  };
+  // With totalLimit, each address gets its own small allowance for this account, so a stranger's
+  // failures do not lock the owner out. The total still bounds guessing from many addresses.
+  const allowed = totalLimit === null
+    ? await consume(identity, limit)
+    : await consume(`${identity}:${clientAddress(request)}`, limit) && await consume(identity, totalLimit);
 
   // Cleanup is best-effort and sampled so cold starts do not add a second D1 write to every auth request.
   if (now - lastAttemptCleanup > 60 * 60 * 1000 && Math.random() < 0.01) {
@@ -101,7 +110,7 @@ export async function allowAuthAttempt(request, db, identity, { scope = 'auth', 
   }
 
   return {
-    allowed: (result.results[0]?.attempts || 0) <= limit,
+    allowed,
     retryAfter: Math.max(1, Math.ceil((expiresAt - now) / 1000)),
   };
 }

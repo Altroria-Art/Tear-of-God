@@ -117,6 +117,8 @@ try {
   const digestKey=`viewer:${new Date(Date.now()+7*60*60*1000).toISOString().slice(0,10)}`;
   await db.prepare("INSERT INTO rankings(id,user_id) VALUES ('r-d','viewer')").run();
   await db.prepare("INSERT INTO notifications(id,user_id,type,digest_key,is_read,read_at) VALUES ('digest','viewer','like_digest',?,1,datetime('now','-72 hours'))").bind(digestKey).run();
+  await db.prepare("INSERT INTO profiles(id,username) VALUES ('first-liker','First'),('some-other-user','Second')").run();
+  await db.prepare("INSERT INTO votes(id,ranking_id,user_id,vote_type) VALUES ('v-d1','r-d','first-liker','like'),('v-d2','r-d','some-other-user','like')").run();
   const before=await row('digest');
   await recordLikeDigest(db,'r-d','some-other-user'); // same day -> ON CONFLICT(digest_key)
   const after=await row('digest');

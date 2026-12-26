@@ -1,11 +1,14 @@
 // หน้าที่: แคชคำตอบสาธารณะที่ทุกคนเห็นเหมือนกัน
 // Only call with a loader that cannot read viewer-specific data. Cookies and
 // authorization headers must never be copied onto these internal cache keys.
+import { consumeHeavyRead, rateLimitResponse } from './request-guard.js';
+
 const pendingByDatabase = new WeakMap();
 const restore = entry => new Response(entry.body, { status: entry.status, headers: entry.headers });
 
-export async function publicResponseCache(context, key, seconds, load) {
-  if (/no-cache|no-store/i.test(context.request.headers.get('Cache-Control') || '')) return load();
+// `heavy` is for keys the caller can vary freely (search text, IDs): each load is then counted.
+// Request headers never skip the cache, or anyone could make every request reach D1.
+export async function publicResponseCache(context, key, seconds, load, { heavy = false } = {}) {
   const cache = globalThis.caches?.default;
   try {
     const hit = await cache?.match(key);
@@ -22,6 +25,10 @@ export async function publicResponseCache(context, key, seconds, load) {
   let pending = pendingByDatabase.get(db);
   if (!pending) { pending = new Map(); pendingByDatabase.set(db, pending); }
   if (pending.has(key.url)) return restore(await pending.get(key.url));
+  if (heavy) {
+    const gate = consumeHeavyRead(context.request, context.data?.user?.id);
+    if (!gate.allowed) return rateLimitResponse(gate);
+  }
   const work = (async () => {
     const response = await load();
     if (cache && response.ok) {

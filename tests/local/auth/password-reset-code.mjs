@@ -66,7 +66,8 @@ try {
   await call({ action: 'forgot_password', email });
   assert.equal(await db.prepare('SELECT * FROM password_resets WHERE token_hash = ?').bind(oldHash).first(), null);
   const currentCode = deliveredCode;
-  for (let index = 0; index < 5; index++) {
+  // Every call here comes from a new address, so this is the total allowed for one account.
+  for (let index = 0; index < 10; index++) {
     const wrongCode = String((Number(currentCode) + index + 1) % 1000000).padStart(6, '0');
     assert.equal((await reset(wrongCode)).body.success, false);
   }

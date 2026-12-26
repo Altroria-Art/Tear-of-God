@@ -14,7 +14,8 @@ async function loadCommunityEntries(db, ids) {
     db.prepare(`SELECT r.template_id, ri.item_id, ri.tier, COUNT(*) AS placements
       FROM ranking_items ri
       JOIN rankings r ON r.id = ri.ranking_id
-      JOIN template_user_contributions tuc ON tuc.current_ranking_id = r.id
+      -- The primary key finds the author's one row; current_ranking_id alone has no index.
+      JOIN template_user_contributions tuc ON tuc.template_id = r.template_id AND tuc.user_id = r.user_id AND tuc.current_ranking_id = r.id
       WHERE r.template_id IN (${placeholders}) AND ri.tier IS NOT NULL
       GROUP BY r.template_id, ri.item_id, ri.tier`).bind(...ids).all(),
   ]);

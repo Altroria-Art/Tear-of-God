@@ -48,19 +48,27 @@ export async function recordLikeDigest(db, rankingId, actorId) {
     if (!ranking?.user_id || ranking.user_id === actorId) return;
 
     // One digest per recipient and Bangkok calendar day. The latest liked ranking
-    // is retained as the click target while aggregate_count is incremented.
-    const digestKey = `${ranking.user_id}:${bangkokDay()}`;
+    // is retained as the click target. The count comes from today's real votes, so
+    // repeating a like neither inflates it nor notifies again.
+    const day = bangkokDay();
+    const digestKey = `${ranking.user_id}:${day}`;
+    const dayStart = new Date(`${day}T00:00:00+07:00`).toISOString().slice(0, 19).replace('T', ' ');
     await db.prepare(`
       INSERT INTO notifications
         (id, user_id, actor_id, type, ranking_id, aggregate_count, digest_key)
-      VALUES (?, ?, NULL, 'like_digest', ?, 1, ?)
+      SELECT ?1, ?2, NULL, 'like_digest', ?3, MAX(1, (
+        SELECT COUNT(*) FROM rankings r JOIN votes v ON v.ranking_id = r.id
+        WHERE r.user_id = ?2 AND v.created_at >= ?5 AND v.vote_type = 'like' AND v.user_id != ?2
+      )), ?4
+      WHERE true
       ON CONFLICT(digest_key) DO UPDATE SET
-        aggregate_count = notifications.aggregate_count + 1,
+        aggregate_count = excluded.aggregate_count,
         ranking_id = excluded.ranking_id,
         is_read = 0,
         read_at = NULL,
         created_at = CURRENT_TIMESTAMP
-    `).bind(crypto.randomUUID(), ranking.user_id, rankingId, digestKey).run();
+      WHERE excluded.aggregate_count > notifications.aggregate_count
+    `).bind(crypto.randomUUID(), ranking.user_id, rankingId, digestKey, dayStart).run();
   } catch (error) {
     console.error('Like digest notification failed:', error?.message || error);
   }

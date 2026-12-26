@@ -50,7 +50,7 @@ try {
     const guest=await call(handler,path+'&shared_snapshot=1',null);
     assert.equal(handler===comments?guest.body.stats.user_vote:guest.body.reactionResult.userVote,null);
     assert.equal((await call(handler,path)).body.data.length,200);
-    assert((await call(handler,path+'&shared_snapshot=1','reader',{'Cache-Control':'no-cache'})).reads>200,'Explicit bypass remains fresh');
+    assert((await call(handler,path+'&shared_snapshot=1','reader',{'Cache-Control':'no-cache'})).reads<=4,'A request header cannot force D1 reads');
     measurements.push({endpoint:path,cold:cold.reads,warm:warm.reads});
   }
   for (const [url,response] of entries) {
