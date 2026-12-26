@@ -1,4 +1,5 @@
 // หน้าที่: โปรไฟล์สาธารณะและรสนิยมของผู้ใช้ (/api/users)
+import { withReadBudget } from '../lib/read-budget.js';
 import { consumeHeavyRead, internalErrorResponse, rateLimitResponse } from '../lib/request-guard.js';
 import { calculateUnlockedBadges, HASHTAG_BADGE_IDS, normalizeHashtag, parseEquippedBadgeMeta } from '../lib/badges.js';
 
@@ -246,7 +247,8 @@ async function buildSimilarSection(db, userId, viewerId) {
   return { similar_users: similarUsers, taste_match: tasteMatch };
 }
 
-export async function onRequest({ request, env, data: auth }) {
+export async function onRequest(context) {
+  const { request, env, data: auth } = context;
   const db = env.tear_of_god_db;
   if (request.method !== 'GET') return jsonResponse({ success: false, error: 'Method not allowed' }, 405);
 
@@ -264,8 +266,10 @@ export async function onRequest({ request, env, data: auth }) {
       if (!gate.allowed) return rateLimitResponse(gate);
       const exists = await db.prepare('SELECT id FROM profiles WHERE id = ?').bind(id).first();
       if (!exists) return jsonResponse({ success: false, error: 'ไม่พบผู้ใช้นี้' }, 404);
-      const section = await buildSimilarSection(db, id, viewerId);
-      return jsonResponse({ success: true, data: { id, ...section } });
+      return await withReadBudget(context, async budgetEnv => {
+        const section = await buildSimilarSection(budgetEnv.tear_of_god_db, id, viewerId);
+        return jsonResponse({ success: true, data: { id, ...section } });
+      });
     }
     const { results } = await db.prepare(`
       SELECT p.*,

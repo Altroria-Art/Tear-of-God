@@ -22,7 +22,8 @@ try {
   await db.prepare("INSERT INTO votes(id,ranking_id,user_id,vote_type,created_at) SELECT 'v'||id,id,'author','like',created_at FROM rankings").run();
   await db.prepare("INSERT INTO template_bookmarks(user_id,template_id) VALUES ('viewer','t1'),('other','t2')").run();
   let reads = 0, queries = 0;
-  const traced = { prepare(sql) {
+  const traced = { prepare(sql) { if (sql.includes('auth_attempts')) return db.prepare(sql); // the daily read counter is measured in daily-search-cap.mjs
+   
     const wrap = s => ({ bind: (...args) => wrap(s.bind(...args)),
       all: async () => { const r = await s.all(); reads += r.meta.rows_read; queries++; return r; },
       first: async () => { const r = await s.all(); reads += r.meta.rows_read; queries++; return r.results[0] ?? null; },

@@ -3,6 +3,7 @@ import { prioritizeUnseen } from '../lib/feed-refresh.js';
 import { feedCommunityStats } from '../lib/community-cache.js';
 import { homeFeed } from '../lib/home-feed.js';
 import { templateDeleteStatements } from '../lib/templateDelete.js';
+import { withReadBudget } from '../lib/read-budget.js';
 import { hasForeignItem } from '../lib/template-items.js';
 import {
   checkTemplateCooldown,
@@ -262,9 +263,11 @@ export async function onRequest(context) {
           return await homeFeed(context, feedType);
         }
         // ลิสต์รวมทั้งเว็บ (ไม่เจาะจงคนหรือหัวข้อ) อ่านหลายแถวและไม่มีแคช จึงนับโควตาคำขอหนัก
-        if (!authorId && !templateId) {
+        if (!authorId && !templateId && !context.readBudget) {
           const gate = consumeHeavyRead(request, currentUserId);
           if (!gate.allowed) return rateLimitResponse(gate);
+          // เริ่มคำขอนี้ใหม่ด้วยฐานข้อมูลตัวที่นับแถว เพื่อคิดเข้าเพดานรวมต่อวัน
+          return await withReadBudget(context, budgetEnv => onRequest({ ...context, env: budgetEnv, readBudget: true }));
         }
         // seed สุ่มจาก client (ใหม่ทุก mount) → ลำดับเปลี่ยนทุก reload แต่คงที่ใน session.
         // อันเป็น 0 = deterministic เหมือนเดิม (default)

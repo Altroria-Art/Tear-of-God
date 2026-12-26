@@ -6,6 +6,7 @@
 // ใช้ bound params ตายตัว 3 ตัว (q, limit, offset) ไม่ว่าจะมี template กี่แถวก็ตาม
 // (ดู docs/features/feature-discover-view-all-pages.md §6 เรื่องลิมิต 100 bound params ของ D1)
 // ==========================================
+import { withReadBudget } from '../lib/read-budget.js';
 import { consumeHeavyRead, internalErrorResponse, rateLimitResponse } from '../lib/request-guard.js';
 
 // Bumped whenever the catalog's shape/TTL policy changes so deployments
@@ -44,7 +45,7 @@ export async function onRequestGet(context) {
     const gate = consumeHeavyRead(context.request, context.data?.user?.id);
     if (!gate.allowed) return rateLimitResponse(gate);
   }
-  const response = await queryHashtags(context);
+  const response = await withReadBudget(context, env => queryHashtags({ ...context, env }));
   if (cache && response.ok) {
     const ttl = Number(/max-age=(\d+)/.exec(response.headers.get('Cache-Control') || '')?.[1]);
     if (ttl > 0) {
