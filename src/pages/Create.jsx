@@ -1,22 +1,23 @@
+// หน้าที่: หน้าสร้างหัวข้อใหม่พร้อมอันดับแรก
 import BackButton from '../components/ui/BackButton';
 import { ArrowLeft as BackArrow } from 'lucide-react';
 import TearMascot from '../components/ui/TearMascot';
 import DropZone from '../components/tier/DropZone';
 import PlayHeader from '../components/ui/PlayHeader';
-import { getInsertIndexFromZone, groupEditorItems, normalizeCreateDraft } from '../lib/editorBoard';
-import { findDuplicateNames, prepareCreateItems, removeDuplicateCreateItems } from '../lib/createItems';
+import { getInsertIndexFromZone, groupEditorItems, normalizeCreateDraft } from '../lib/editor/editorBoard';
+import { findDuplicateNames, prepareCreateItems, removeDuplicateCreateItems } from '../lib/editor/createItems';
 import EditorItem from '../components/tier/EditorItem';
 import AssignTierModal from '../components/tier/AssignTierModal';
 import EditorToolbar from '../components/tier/EditorToolbar';
-import { loginPath } from '../lib/navigation';
-import { CAMPUS_HASHTAG_SUGGESTIONS as DEFAULT_HASHTAGS } from '../lib/hashtags';
+import { loginPath } from '../lib/utils/navigation';
+import { CAMPUS_HASHTAG_SUGGESTIONS as DEFAULT_HASHTAGS } from '../lib/utils/hashtags';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Settings, X, ChevronLeft, Zap, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { createRanking } from '../lib/api';
-import { markLastPublished } from '../lib/lastPublished';
-import useDragAutoScroll from '../lib/useDragAutoScroll';
+import { markLastPublished } from '../lib/refresh/lastPublished';
+import useDragAutoScroll from '../lib/editor/useDragAutoScroll';
 import { useToast } from '../components/ui/Toast';
 import TierLabel from '../components/tier/TierLabel';
 import Modal from '../components/ui/Modal';
@@ -300,7 +301,7 @@ const CreateTierList = () => {
   const handleDragStart = (e, itemId) => {
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('itemId', itemId);
-    beginDrag(); // 📍 auto-scroll ขอบจอระหว่างลาก (src/lib/useDragAutoScroll.js)
+    beginDrag(); // 📍 auto-scroll ขอบจอระหว่างลาก (src/lib/editor/useDragAutoScroll.js)
   };
   const handleDragOver = (e) => e.preventDefault();
 

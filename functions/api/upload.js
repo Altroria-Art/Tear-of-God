@@ -1,4 +1,8 @@
+// หน้าที่: อัปโหลดรูปขึ้น R2 มีเพดานพื้นที่รวม (/api/upload)
 import { IMAGE_TYPES, INPUT_LIMITS, consumeMemoryRateLimit, hasValidImageSignature, rateLimitResponse, readFormDataBody, requestErrorResponse } from '../lib/request-guard.js';
+
+// R2 bills above 10 GB-month, so uploads stop well below it.
+const STORAGE_CAP_BYTES = 8_000_000_000;
 
 export async function onRequest({ request, env, data: auth }) {
   const jsonResponse = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
@@ -46,6 +50,13 @@ export async function onRequest({ request, env, data: auth }) {
     const R2_PUBLIC_URL = env.R2_PUBLIC_URL || 'https://pub-dd67d11fd9e04c8183c7121ba6ea7a5a.r2.dev'; 
 
     const uniqueFilename = `profiles/${crypto.randomUUID()}.${fileExtension}`;
+
+    // Reserve the bytes in one statement so parallel uploads cannot pass the cap.
+    const reserved = await env.tear_of_god_db
+      .prepare('UPDATE storage_usage SET bytes = bytes + ?1 WHERE id = 1 AND bytes + ?1 <= ?2 RETURNING bytes')
+      .bind(file.size, STORAGE_CAP_BYTES)
+      .first();
+    if (!reserved) return jsonResponse({ error: 'Image storage is full' }, 507);
 
     // Upload to R2
     await env.STORAGE.put(uniqueFilename, file.stream(), {

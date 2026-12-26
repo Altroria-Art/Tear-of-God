@@ -1,3 +1,4 @@
+// หน้าที่: Worker ตั้งเวลาลบแจ้งเตือนที่อ่านแล้วเกิน 24 ชั่วโมง
 // Scheduled cleanup Worker for read notifications past their 24h retention
 // window. This is a separate Worker (not the Pages Functions app) because
 // Cloudflare Pages does not support Cron Triggers; it shares the same

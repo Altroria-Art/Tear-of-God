@@ -1,3 +1,4 @@
+// หน้าที่: ความเคลื่อนไหวล่าสุดของชุมชน (/api/discover-pulse)
 import { publicResponseCache } from '../lib/public-response-cache.js';
 import { internalErrorResponse } from '../lib/request-guard.js';
 

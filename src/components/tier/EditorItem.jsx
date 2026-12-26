@@ -1,8 +1,9 @@
+// หน้าที่: ของหนึ่งชิ้นบนกระดานจัดอันดับ
 import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { normalizeImageUrl } from '../../lib/images';
-import useTouchItemDrag from '../../lib/useTouchItemDrag';
+import { normalizeImageUrl } from '../../lib/utils/images';
+import useTouchItemDrag from '../../lib/editor/useTouchItemDrag';
 
 export default function EditorItem({ item, position, count, onMove, onShift, onDelete, onDragStart, onDragEnd }) {
   const { t } = useTranslation();

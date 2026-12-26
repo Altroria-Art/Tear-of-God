@@ -1,3 +1,4 @@
+// หน้าที่: ปุ่มโหวต คอมเมนต์ และแชร์ใต้การ์ด
 import { Link } from 'react-router-dom'
 
 export default function ActionButton({ icon: Icon, count, label, onClick, pressed, activeClass, className: customClassName, to, showLabel = false }) {

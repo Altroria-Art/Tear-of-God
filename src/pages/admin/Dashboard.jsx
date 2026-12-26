@@ -1,4 +1,5 @@
-import { formatHashtags } from '../../lib/hashtags';
+// หน้าที่: แดชบอร์ดแอดมิน
+import { formatHashtags } from '../../lib/utils/hashtags';
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import {
@@ -27,7 +28,7 @@ import { fetchAdminStats, fetchAdminAnalytics, fetchAdminReports, setReportStatu
 import { useToast } from '../../components/ui/Toast';
 import Avatar from '../../components/ui/Avatar';
 import Modal from '../../components/ui/Modal';
-import { timeAgo } from '../../lib/format';
+import { timeAgo } from '../../lib/utils/format';
 import { useTranslation } from 'react-i18next';
 
 export default function Dashboard() {
@@ -261,7 +262,7 @@ export default function Dashboard() {
                           <div className="h-2.5 overflow-hidden rounded-full border border-line-soft bg-surface-glass">
                             <div
                               className="h-full rounded-full bg-brand transition-[width] duration-500"
-                              style={{ width: `${stage.from_feed}%` }}
+                              style={{ width: `${stage.from_visit}%` }}
                             />
                           </div>
                         </div>

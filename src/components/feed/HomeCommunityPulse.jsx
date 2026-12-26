@@ -1,3 +1,4 @@
+// หน้าที่: กล่องความเคลื่อนไหวของชุมชน
 import { ArrowRight, Activity } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

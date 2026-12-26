@@ -1,3 +1,4 @@
+// หน้าที่: ชุดคำสั่งลบเนื้อหาพร้อมบันทึกการตัดสินของแอดมิน
 import { getDeleteReconcileStatement } from './cooldown.js';
 import { templateDeleteStatements } from './templateDelete.js';
 

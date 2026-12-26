@@ -1,16 +1,17 @@
+// หน้าที่: การ์ดกระดานค่าเฉลี่ยในหน้า Discover
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Copy, MessageCircle, Share2, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import TierLabel from '../tier/TierLabel';
-import ShareExportModal from '../ui/ShareExportModal';
+import ShareExportModal from '../share/ShareExportModal';
 import Modal from '../ui/Modal';
 import BookmarkButton from './BookmarkButton';
 import HashtagList from './HashtagList';
-import { buildDiscoverCommunityBoard } from '../../lib/discoverCommunityBoard';
-import { formatDbDate, parseDbDate } from '../../lib/format';
-import { normalizeImageUrl } from '../../lib/images';
-import { shareUrl } from '../../lib/share';
+import { buildDiscoverCommunityBoard } from '../../lib/community/discoverCommunityBoard';
+import { formatDbDate, parseDbDate } from '../../lib/utils/format';
+import { normalizeImageUrl } from '../../lib/utils/images';
+import { shareUrl } from '../../lib/export/share';
 
 function BoardItem({ entry, onSelect }) {
   const [imageFailed, setImageFailed] = useState(false);

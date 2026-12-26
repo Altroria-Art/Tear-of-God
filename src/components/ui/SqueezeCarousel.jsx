@@ -1,3 +1,4 @@
+// หน้าที่: แถบเลื่อนแบบแผงกว้างแคบ
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 

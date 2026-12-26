@@ -1,3 +1,4 @@
+// หน้าที่: รหัสผ่าน session และ cookie
 import { clientAddress, consumeMemoryRateLimit } from './request-guard.js';
 
 const SESSION_SECONDS = 60 * 60 * 24 * 7;

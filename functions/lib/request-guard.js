@@ -1,3 +1,4 @@
+// หน้าที่: ตรวจข้อมูลขาเข้า ขนาด ชนิดไฟล์ และจำกัดความถี่
 export const INPUT_LIMITS = Object.freeze({
   json: 16 * 1024,
   adminJson: 2 * 1024,

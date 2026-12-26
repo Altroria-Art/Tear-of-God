@@ -1,3 +1,4 @@
+// หน้าที่: กล่องเลือก tier เมื่อแตะของ
 import Modal from '../ui/Modal';
 import TierLabel from './TierLabel';
 import { useTranslation } from 'react-i18next';

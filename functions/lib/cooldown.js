@@ -1,3 +1,4 @@
+// หน้าที่: ช่วงพัก 7 วันต่อหัวข้อ และกันปั๊มคะแนน
 // functions/lib/cooldown.js
 // 7-day template contribution cooldown and anti-pumping helpers
 

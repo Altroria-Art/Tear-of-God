@@ -1,3 +1,4 @@
+// หน้าที่: แคชคอมเมนต์สาธารณะสำหรับการรีเฟรชเป็นรอบ
 import { publicResponseCache } from './public-response-cache.js';
 import { fetchTemplateReactionCounts } from './template-reactions.js';
 

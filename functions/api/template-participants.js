@@ -1,3 +1,4 @@
+// หน้าที่: รายชื่อคนที่จัดอันดับหัวข้อนี้ (/api/template-participants)
 // GET /api/template-participants?template_id={id}
 // Returns all rankings for a template with user profile and ranking items
 // Used by the Community Participants page to show every user's tier-list results

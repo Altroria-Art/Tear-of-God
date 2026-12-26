@@ -1,8 +1,9 @@
+// หน้าที่: กล่องชวนผู้เยี่ยมชมให้ล็อกอิน
 import { Link } from 'react-router-dom';
 import { LogIn, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Modal from '../ui/Modal';
-import { loginPath, signupPath } from '../../lib/navigation';
+import { loginPath, signupPath } from '../../lib/utils/navigation';
 
 export default function GuestAuthPrompt({ open, onClose, next = '/' }) {
   const { t } = useTranslation();

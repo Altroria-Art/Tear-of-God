@@ -1,8 +1,9 @@
+// หน้าที่: แถว tier หนึ่งแถวบนการ์ด
 import { useState } from 'react';
 import TierLabel from '../tier/TierLabel';
 import { useTranslation } from 'react-i18next';
 import Modal from '../ui/Modal';
-import { normalizeImageUrl } from '../../lib/images';
+import { normalizeImageUrl } from '../../lib/utils/images';
 
 function TierItem({ item, idx, onClick, compact = false }) {
   const { t } = useTranslation();

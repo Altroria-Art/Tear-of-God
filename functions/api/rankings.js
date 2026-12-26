@@ -1,3 +1,4 @@
+// หน้าที่: โพสต์อันดับ: ดึงฟีด สร้าง และลบ (/api/rankings)
 import { prioritizeUnseen } from '../lib/feed-refresh.js';
 import { feedCommunityStats } from '../lib/community-cache.js';
 import { homeFeed } from '../lib/home-feed.js';
@@ -14,7 +15,7 @@ import {
 // templates.tiers เท่านั้น (ดู functions/api/templates.js). ก่อนหน้านี้ endpoint นี้ไม่เคย
 // ส่ง tiers กลับมาเลย ทำให้ Home Feed / Feed Detailed โชว์ tier ไม่มีสี ต่างจาก Discover
 // Detailed ที่อ่านจาก /api/templates โดยตรง — parseTiers() คัดลอกมาจาก templates.js เพราะ
-// ยังไม่มี shared-helper module ในโปรเจกต์นี้ (ดู docs/tier-list-feed-debug-plan.md §7/§8)
+// ยังไม่มี shared-helper module ในโปรเจกต์นี้ (ดู docs/plans/tier-list-feed-debug-plan.md §7/§8)
 import {
   INPUT_LIMITS,
   RequestError,
@@ -204,7 +205,7 @@ export async function onRequest(context) {
         const isOriginal = !ranking.template_id || (templateCreatorId !== null && templateCreatorId === ranking.user_id);
 
         // 📍 ดึงข้อมูลคอมเมนต์ของโพสต์นี้พร้อมข้อมูลผู้ใช้
-        // กัน unbounded growth (ดู docs/row-read-optimization-plan.md §4 hypothesis H4) — ตอนนี้
+        // กัน unbounded growth (ดู docs/plans/row-read-optimization-plan.md §4 hypothesis H4) — ตอนนี้
         // ไม่มีโพสต์ไหนเกิน ~12 คอมเมนต์ แต่ query นี้ไม่มี LIMIT มาก่อนเลย ถ้าโพสต์ไหนคอมเมนต์
         // เยอะมากในอนาคตจะอ่านทุกแถวไม่จำกัดทุกครั้งที่เปิดโพสต์ ใส่เพดานกว้างๆ ไว้กันไว้ก่อน
         const { results: comments } = await db.prepare(`
@@ -266,7 +267,7 @@ export async function onRequest(context) {
         const daysParam = parseInt(url.searchParams.get('days') || '', 10);
         const days = (!Number.isNaN(daysParam) && daysParam > 0) ? daysParam : 0;
         // 🟡 [ใหม่]: pin = ranking ที่ "เพิ่ง publish" ของ currentUser — client จาก
-        // src/lib/lastPublished.js ส่งมาเฉพาะ mount แรกหลัง publish; ให้การ์ดนั้นขึ้นอันแรก
+        // src/lib/refresh/lastPublished.js ส่งมาเฉพาะ mount แรกหลัง publish; ให้การ์ดนั้นขึ้นอันแรก
         // อีกครั้ง (ถ้ารีโหลดหน้าใหม่ client ส่งไม่มา → กลับไปสุ่มแบบเดิม) — ตรวจเจ้าของเอง
         const runPin = url.searchParams.get('pin');
         // รายการ ranking IDs ที่เพิ่งแสดงผลไปในการรีเฟรชครั้งล่าสุด เพื่อนำมาคัดออกจากหน้าแรกไม่ให้วนซ้ำ
@@ -439,7 +440,7 @@ export async function onRequest(context) {
             // capped within-tier tiebreaker, NOT a driver — `min()` caps the
             // counts so it can reorder posts inside the same tier but can
             // never lift a stale post above a fresh one (verified in
-            // tests/local/trending-recent-activity.mjs).
+            // tests/local/feed/trending-recent-activity.mjs).
             const activityExpr = 'COALESCE(r.last_activity_at, r.created_at)';
             const trendingTier = `(
               CASE
@@ -703,7 +704,7 @@ r.created_at DESC, r.id DESC`;
           }
         }
 
-        // แก้ปัญหา row-read สูงผิดปกติ (ดู docs/row-read-optimization-plan.md §3, §8):
+        // แก้ปัญหา row-read สูงผิดปกติ (ดู docs/plans/row-read-optimization-plan.md §3, §8):
         // เดิม query นี้ห่อด้วย "page" CTE + ROW_NUMBER() OVER (ORDER BY ...) เสมอ แม้แต่ตอน
         // ORDER BY เป็นคอลัมน์ตรงๆ ที่มี index รองรับอยู่แล้ว (created_at/user_id/
         // template_id+likes_count จาก migrations/0004) — ทำให้ SQLite ต้อง SCAN ทั้งตาราง
@@ -838,7 +839,7 @@ r.created_at DESC, r.id DESC`;
 
           // 📍 [ใหม่]: ดึง tier definition (label+color+id) ของ template ที่แต่ละ ranking ในหน้านี้
           // ผูกอยู่ — เดิม endpoint นี้ไม่เคยส่ง tiers กลับมาเลย ทำให้ Home Feed/Feed Detailed ต้อง
-          // เดาสี tier จากแค่ label เฉยๆ (ดู docs/tier-list-feed-debug-plan.md) แตะแค่ template ของ
+          // เดาสี tier จากแค่ label เฉยๆ (ดู docs/plans/tier-list-feed-debug-plan.md) แตะแค่ template ของ
           // หน้านี้เท่านั้น (≤ limit แถว ไม่ใช่ทุก template ในระบบ) ยิงคู่กับ ranking_items ด้วย
           // Promise.all ลด round-trip แทนที่จะรอทีละ query
           const templateIds = [...new Set(rankings.map(r => r.template_id).filter(Boolean))];
@@ -953,7 +954,7 @@ r.created_at DESC, r.id DESC`;
 
         // 📍 cache ที่ edge ได้เฉพาะตอนไม่มี currentUserId เท่านั้น — มี user_vote ฝังอยู่ใน response
         // ทุกแถวถ้ามี currentUserId ซึ่งเป็นข้อมูลเฉพาะผู้ชม ห้าม cache แบบ public เด็ดขาด
-        // (ดู docs/row-read-optimization-plan.md §6/§8 — คำเตือนสำคัญเรื่องการรั่วข้อมูลข้ามผู้ใช้)
+        // (ดู docs/plans/row-read-optimization-plan.md §6/§8 — คำเตือนสำคัญเรื่องการรั่วข้อมูลข้ามผู้ใช้)
         const cacheHeaders = currentUserId
           ? { 'Cache-Control': 'private, no-store' }
           : { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=120' };

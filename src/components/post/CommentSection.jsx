@@ -1,10 +1,11 @@
+// หน้าที่: รายการคอมเมนต์และช่องพิมพ์
 import { useState, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Reply, Flag, X, Trash2, MessageSquare } from 'lucide-react'
 import Modal from '../ui/Modal'
 import Avatar from '../ui/Avatar'
-import { timeAgo, shortTimeAgo } from '../../lib/format'
-import { createPendingGuard } from '../../lib/pendingGuard'
+import { timeAgo, shortTimeAgo } from '../../lib/utils/format'
+import { createPendingGuard } from '../../lib/utils/pendingGuard'
 import { useTranslation } from 'react-i18next'
 import { useUser } from '../../context/UserContext'
 

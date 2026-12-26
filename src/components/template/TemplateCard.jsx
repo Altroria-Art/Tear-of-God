@@ -1,11 +1,12 @@
+// หน้าที่: การ์ดหัวข้อพร้อมตัวอย่าง
 import BookmarkButton from './BookmarkButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ListOrdered, Share2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { shareUrl } from '../../lib/share';
-import ShareExportModal from '../ui/ShareExportModal';
+import { shareUrl } from '../../lib/export/share';
+import ShareExportModal from '../share/ShareExportModal';
 import Avatar from '../ui/Avatar';
-import { normalizeTopicItemPreview, normalizeTemplatePreview } from '../../lib/templatePreview';
+import { normalizeTopicItemPreview, normalizeTemplatePreview } from '../../lib/community/templatePreview';
 import TierLabel from '../tier/TierLabel';
 import { useTranslation } from 'react-i18next';
 import HashtagList from './HashtagList';

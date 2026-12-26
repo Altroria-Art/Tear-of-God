@@ -1,9 +1,10 @@
-import { formatHashtags } from '../../lib/hashtags';
+// หน้าที่: คำแนะนำใต้ช่องค้นหา
+import { formatHashtags } from '../../lib/utils/hashtags';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Search, LayoutTemplate, Hash, Users, ArrowRight, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatCount } from '../../lib/format';
+import { formatCount } from '../../lib/utils/format';
 
 export default function SearchSuggestions({
   query,

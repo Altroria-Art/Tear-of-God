@@ -1,3 +1,4 @@
+// หน้าที่: แคชรายการโพสต์ที่เข้ารอบ Trending
 // Trending candidate-pool cache (Batch 3 L1 + Batch 4 L2) — raw ranking IDs
 // plus a per-row freshness tier (`{ ids, tiers }`, ≤ HOME_POOL_CAP entries).
 // tiers[i] mirrors the freshness CASE of the pool ORDER BY (5=≤1h, 4=≤6h,

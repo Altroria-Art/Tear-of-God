@@ -1,3 +1,4 @@
+// หน้าที่: แอดมินจัดการโพสต์อันดับ
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Trash2, ThumbsUp, ThumbsDown, MessageSquare, ExternalLink, Eye } from 'lucide-react';
@@ -11,8 +12,8 @@ import Modal from '../../components/ui/Modal';
 import HashtagCell from '../../components/admin/HashtagCell';
 import TierLabel from '../../components/tier/TierLabel';
 import Avatar from '../../components/ui/Avatar';
-import { buildTierRows } from '../../lib/tiers';
-import { timeAgo } from '../../lib/format';
+import { buildTierRows } from '../../lib/editor/tiers';
+import { timeAgo } from '../../lib/utils/format';
 import { useTranslation } from 'react-i18next';
 
 const PAGE_LIMIT = 20;

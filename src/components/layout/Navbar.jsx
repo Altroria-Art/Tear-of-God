@@ -1,3 +1,4 @@
+// หน้าที่: แถบบนและช่องค้นหา
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, User, LogOut, Sun, Moon, Languages, Menu, X, Crown, Plus, Bookmark } from 'lucide-react';
@@ -5,8 +6,8 @@ import { useUser } from '../../context/UserContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import { switchLanguage } from '../../i18n';
-import { navigationIsActive, usesEditorNavigation } from '../../lib/primaryNavigation';
-import { loginPath } from '../../lib/navigation';
+import { navigationIsActive, usesEditorNavigation } from '../../lib/utils/primaryNavigation';
+import { loginPath } from '../../lib/utils/navigation';
 import NotificationMenu from './NotificationMenu';
 import SearchSuggestions from './SearchSuggestions';
 import { fetchTemplates, fetchHashtags } from '../../lib/api';

@@ -1,3 +1,4 @@
+// หน้าที่: ครอบตารางให้เลื่อนแนวนอนได้
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { MoveHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

@@ -1,3 +1,4 @@
+// หน้าที่: คอมเมนต์ของค่าเฉลี่ยชุมชน (/api/template-comments)
 // คอมเมนต์ของ Community Average — ผูกกับ template_id (ดู template-votes.js ทำไมถึงเป็น template)
 // - GET  /api/template-comments?template_id=..  → รายการคอมเมนต์ (LIMIT 200)
 // - POST /api/template-comments  body: { template_id, user_id, content } → สร้างคอมเมนต์

@@ -1,3 +1,4 @@
+// หน้าที่: ฟีดเลื่อนไม่จบ วาดเฉพาะการ์ดที่อยู่ใกล้จอ
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 /**

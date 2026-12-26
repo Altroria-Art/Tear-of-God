@@ -1,4 +1,5 @@
-import { UP_UNIVERSITY_NAME, getFacultyByName, isValidAdmissionYear } from '../../src/lib/university.js';
+// หน้าที่: สมัคร ล็อกอิน ออกจากระบบ รีเซ็ตรหัส Google และแก้โปรไฟล์ (/api/auth)
+import { UP_UNIVERSITY_NAME, getFacultyByName, isValidAdmissionYear } from '../../src/lib/profile/university.js';
 import { firebaseConfig } from '../../src/lib/firebaseConfig.js';
 import { PROFILE_FIELDS, hashPassword, verifyPassword, allowAuthAttempt, createSession, sessionCookie, sessionToken, digest, randomToken } from '../lib/session.js';
 import { INPUT_LIMITS, assertString, clientAddress, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
@@ -133,6 +134,15 @@ export async function onRequest({ request, env, data: auth }) {
       const identity = await db.prepare("SELECT user_id FROM auth_identities WHERE provider = 'google' AND subject = ?").bind(account.localId).first();
       let user = identity ? await db.prepare('SELECT * FROM profiles WHERE id = ?').bind(identity.user_id).first() : await findByEmail(db, googleEmail);
       const isNewUser = !user;
+      if (user && !identity) {
+        // Email sign-up is unverified, so this password may belong to someone who registered
+        // the address first. Google has just proved ownership: drop the old ways in.
+        await db.batch([
+          db.prepare('UPDATE profiles SET password = NULL WHERE id = ?').bind(user.id),
+          db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').bind(user.id),
+          db.prepare('DELETE FROM password_resets WHERE user_id = ?').bind(user.id),
+        ]);
+      }
       if (!user) {
         const id = 'user_' + crypto.randomUUID();
         await db.prepare('INSERT INTO profiles (id, username, email, avatar_url) VALUES (?, ?, ?, ?)')

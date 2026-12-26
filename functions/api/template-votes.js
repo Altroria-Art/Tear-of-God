@@ -1,3 +1,4 @@
+// หน้าที่: ไลก์และดิสไลก์ค่าเฉลี่ยชุมชน (/api/template-votes)
 // like/dislike ให้กับ Community Average ของ template (เช่นเดียวกับ votes.js ของ ranking
 // แต่ผูกกับ template_id เพราะตาราง Community Average เป็นข้อมูลรวมของเทมเพลต)
 // - GET  /api/template-votes?template_id=..&user_id=..  → คืน user_vote + จำนวน like/dislike

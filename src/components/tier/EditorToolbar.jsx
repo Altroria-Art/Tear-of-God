@@ -1,3 +1,4 @@
+// หน้าที่: แถบความคืบหน้าและปุ่มบันทึกของกระดาน
 import { Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 

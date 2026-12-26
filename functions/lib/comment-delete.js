@@ -1,3 +1,4 @@
+// หน้าที่: ลบคอมเมนต์ ใช้ร่วมกันทั้งโพสต์และค่าเฉลี่ยชุมชน
 import { assertId, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody } from './request-guard.js';
 import { invalidateSpotlightsCache } from './spotlight-cache.js';
 

@@ -1,10 +1,11 @@
+// หน้าที่: ปุ่มติดตามผู้ใช้
 import React, { useEffect, useState } from 'react';
 import { Plus, Check } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../context/UserContext';
 import { toggleFollow } from '../../lib/api';
-import { loginPath } from '../../lib/navigation';
+import { loginPath } from '../../lib/utils/navigation';
 import { useToast } from '../ui/Toast';
 
 export default function UserFollowButton({

@@ -1,3 +1,4 @@
+// หน้าที่: พรีวิวเวลาแชร์ลิงก์หัวข้อ
 import { compactHashtags, fallbackDescription, serveAppWithMeta } from '../lib/page-meta.js';
 import { templateUsageSql } from '../lib/template-usage.js';
 

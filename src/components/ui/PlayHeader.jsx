@@ -1,3 +1,4 @@
+// หน้าที่: หัวเรื่องของหน้า
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import RipMark from './RipMark';

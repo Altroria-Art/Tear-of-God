@@ -1,3 +1,4 @@
+// หน้าที่: หน้าผลดวลรสนิยม
 import BackButton from '../components/ui/BackButton';
 import PlayHeader from '../components/ui/PlayHeader';
 import React, { useState, useEffect } from 'react';
@@ -8,8 +9,8 @@ import { fetchDuel } from '../lib/api';
 import Avatar from '../components/ui/Avatar';
 import TierLabel from '../components/tier/TierLabel';
 import { useToast } from '../components/ui/Toast';
-import { timeAgo } from '../lib/format';
-import { copyToClipboard } from '../lib/share';
+import { timeAgo } from '../lib/utils/format';
+import { copyToClipboard } from '../lib/export/share';
 
 export default function DuelResultPage() {
   const { id } = useParams();

@@ -1,5 +1,6 @@
+// หน้าที่: ป้าย tier (ใช้ตัวนี้ทุกที่ สีมาจากข้อมูล)
 
-import { resolveTierColor, TIER_LABEL_INK } from '../../lib/tiers'
+import { resolveTierColor, TIER_LABEL_INK } from '../../lib/editor/tiers'
 
 
 // Shared tier badge. Color always comes from the tier's own `color` field

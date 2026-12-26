@@ -1,3 +1,4 @@
+// หน้าที่: ทำงานก่อนทุก API: ตรวจ session และใส่ header ความปลอดภัย
 import { readSession } from '../lib/session.js';
 
 const BASIC_SECURITY_HEADERS = {

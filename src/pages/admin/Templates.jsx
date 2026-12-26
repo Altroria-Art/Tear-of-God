@@ -1,3 +1,4 @@
+// หน้าที่: แอดมินจัดการหัวข้อ
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Trash2, Eye, ExternalLink } from 'lucide-react';

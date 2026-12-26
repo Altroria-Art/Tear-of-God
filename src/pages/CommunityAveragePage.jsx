@@ -1,15 +1,16 @@
+// หน้าที่: หน้าค่าเฉลี่ยชุมชนของหัวข้อ
 import BackButton from '../components/ui/BackButton';
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { Download, Users } from 'lucide-react'
-import { buildCommunityRows, compareCommunityRanking } from '../lib/communityComparison'
+import { buildCommunityRows, compareCommunityRanking } from '../lib/community/communityComparison'
 import ActionButton from '../components/feed/ActionButton'
 import TierRow from '../components/feed/TierRow'
 import CommentSection from '../components/post/CommentSection'
-import ShareExportModal from '../components/ui/ShareExportModal'
+import ShareExportModal from '../components/share/ShareExportModal'
 import Modal from '../components/ui/Modal'
-import ExportCard from '../components/ui/ExportCard'
-import CommunityAvgStatsChart from '../components/ui/CommunityAvgStatsChart'
+import ExportCard from '../components/share/ExportCard'
+import CommunityAvgStatsChart from '../components/share/CommunityAvgStatsChart'
 import TierLabel from '../components/tier/TierLabel'
 import HashtagList from '../components/template/HashtagList'
 import { ArrowLeftIcon, CommentIcon, ShareIcon, ThumbsDownIcon, ThumbsUpIcon } from '../components/ui/Icons'
@@ -24,10 +25,10 @@ import {
   fetchMyRanking,
   reportComment
 } from '../lib/api'
-import { formatCount, timeAgo } from '../lib/format'
-import { shareUrl } from '../lib/share'
-import { createPendingGuard } from '../lib/pendingGuard'
-import useLiveRefresh from '../lib/useLiveRefresh'
+import { formatCount, timeAgo } from '../lib/utils/format'
+import { shareUrl } from '../lib/export/share'
+import { createPendingGuard } from '../lib/utils/pendingGuard'
+import useLiveRefresh from '../lib/refresh/useLiveRefresh'
 import { useTranslation } from 'react-i18next'
 
 // หน้าแสดง Community Average ของเทมเพลต — เลียนแบบหน้า post ของ ranking ปกติ (PostDetail)

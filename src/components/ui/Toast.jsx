@@ -1,3 +1,4 @@
+// หน้าที่: ข้อความแจ้งผลที่เด้งขึ้นมา
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangleIcon, CheckCircleIcon, CloseIcon, InfoCircleIcon } from './Icons';
 import { useTranslation } from 'react-i18next';

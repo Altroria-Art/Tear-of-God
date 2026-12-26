@@ -1,3 +1,4 @@
+// หน้าที่: ช่องกรอกรหัสยืนยัน 6 หลัก
 import { useRef } from 'react';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

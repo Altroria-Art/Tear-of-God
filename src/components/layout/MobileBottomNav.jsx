@@ -1,8 +1,9 @@
+// หน้าที่: แถบเมนูล่างบนมือถือ
 import { Compass, Home, PlusCircle, User } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../context/UserContext';
-import { primaryNavigation, navigationIsActive, usesEditorNavigation } from '../../lib/primaryNavigation';
+import { primaryNavigation, navigationIsActive, usesEditorNavigation } from '../../lib/utils/primaryNavigation';
 
 const icons = { home: Home, discover: Compass, create: PlusCircle, profile: User };
 

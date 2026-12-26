@@ -1,14 +1,15 @@
+// หน้าที่: หน้าแรก: ฟีด Trending, For You และ Following
 import TearMascot from '../components/ui/TearMascot';
 import TierLoader from '../components/ui/TierLoader';
-import HomeShowcase from '../components/ui/HomeShowcase';
+import HomeShowcase from '../components/feed/HomeShowcase';
 import PlayHeader from '../components/ui/PlayHeader';
 import TierRow from '../components/feed/TierRow';
-import { buildTierRows } from '../lib/tiers';
+import { buildTierRows } from '../lib/editor/tiers';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { fetchRankings, fetchSocialState, voteRanking } from '../lib/api';
-import useLiveRefresh from '../lib/useLiveRefresh';
+import useLiveRefresh from '../lib/refresh/useLiveRefresh';
 import { trackEvent } from '../lib/analytics';
 import { ThumbsUp, ThumbsDown, MessageSquare, Copy, Share2, Download, Flame, Heart, Users, ListOrdered, BarChart3, Check, RotateCcw, Plus, Search, ArrowUpRight } from 'lucide-react';
 
@@ -17,8 +18,8 @@ import { ThumbsUp, ThumbsDown, MessageSquare, Copy, Share2, Download, Flame, Hea
 import BookmarkButton from '../components/template/BookmarkButton';
 import UserFollowButton from '../components/user/UserFollowButton';
 
-import { formatCount, timeAgo, shortTimeAgo } from '../lib/format';
-import { takeLastPublished } from '../lib/lastPublished';
+import { formatCount, timeAgo, shortTimeAgo } from '../lib/utils/format';
+import { takeLastPublished } from '../lib/refresh/lastPublished';
 import {
   loadTrendingSeen,
   persistTrendingSeen,
@@ -29,16 +30,16 @@ import {
   trendingSeenExclude,
   trendingSeenFallback,
   isTrendingCardVisible,
-} from '../lib/trendingSeen';
+} from '../lib/refresh/trendingSeen';
 import VirtualFeedContainer from '../components/feed/VirtualFeedContainer';
-import { createPendingGuard } from '../lib/pendingGuard';
+import { createPendingGuard } from '../lib/utils/pendingGuard';
 import GuestAuthPrompt from '../components/auth/GuestAuthPrompt';
 import { useTranslation } from 'react-i18next';
 
-// buildTierRows() now lives in src/lib/tiers.js — shared with PostDetail.jsx
+// buildTierRows() now lives in src/lib/editor/tiers.js — shared with PostDetail.jsx
 // so Feed/Feed Detailed order and color tiers the same way Discover Detailed
 // does, and no longer coerce unranked (tier=NULL) items into a fake "S" row.
-// See docs/tier-list-feed-debug-plan.md.
+// See docs/plans/tier-list-feed-debug-plan.md.
 
 
 
@@ -60,7 +61,7 @@ function FeedCardActionBar({ id, initialLikes = 0, initialDislikes = 0, initialC
   const toast = useToast();
 
   // seed จาก post.user_vote ที่ API ส่งมาเท่านั้น — ห้าม useState(null) เฉยๆ
-  // (ดู docs/feature-like-dislike-voting.md §8)
+  // (ดู docs/features/feature-like-dislike-voting.md §8)
   const [userVote, setUserVote] = useState(initialUserVote);
   const [likes, setLikes] = useState(initialLikes);
   const [dislikes, setDislikes] = useState(initialDislikes);
@@ -495,7 +496,7 @@ export default function HomeFeed() {
   const resolvedFeedTypeRef = useRef(feedType);
   const seedRef = useRef(Math.floor(Math.random() * 1e9));
   // 📍 [ใหม่]: ranking ที่เพิ่ง publish ของฉัน — ขึ้นการ์ดแรกหน้า Home แค่ mount แรกหลัง publish
-  // (ได้จาก src/lib/lastPublished.js; F5/เข้าหน้าใหม่ = module reset → null → สับสุ่มตามเดิม)
+  // (ได้จาก src/lib/refresh/lastPublished.js; F5/เข้าหน้าใหม่ = module reset → null → สับสุ่มตามเดิม)
   // ส่ง pin ต่อทุกหน้า (loadMore) เพื่อให้ backend slice จาก shuffle ชุดเดียวกัน ไม่ซ้ำ/ไม่ข้าม
   const pinnedIdRef = useRef(null);
   const pinSessionRef = useRef(null);
@@ -789,7 +790,7 @@ export default function HomeFeed() {
 
         // For You / Following ยังคง behavior เดิม: backend ส่งการ์ดมา = นับว่า seen
         // เพื่อกันการวนซ้ำตอนกด refresh (Trending จะ mark seen จาก viewport จริง
-        // ผ่าน SeenCardObserver แล้ว persist ลง localStorage — ดู ../lib/trendingSeen)
+        // ผ่าน SeenCardObserver แล้ว persist ลง localStorage — ดู ../lib/refresh/trendingSeen)
         if (activeTab !== 'trending') {
           const pageIds = (data || []).map((p) => p.id).filter(Boolean);
           const tabKey = cacheKey;

@@ -1,3 +1,4 @@
+// หน้าที่: ใส่ชื่อและรูปพรีวิวสำหรับการแชร์ลิงก์
 const DEFAULT_DESCRIPTION = 'สร้าง จัดอันดับ และถกเถียง Tier List ไปกับชุมชน Tear of God';
 
 function cleanText(value, fallback = '', maxLength = 180) {

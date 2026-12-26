@@ -1,3 +1,4 @@
+// หน้าที่: รายการป้ายของผู้ใช้
 import { Award, Lock, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 

@@ -1,10 +1,11 @@
+// หน้าที่: แถบเลื่อนกระดานหัวข้อในหน้า Discover
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, LayoutGrid, ListOrdered } from 'lucide-react';
 import SqueezeCarousel from '../ui/SqueezeCarousel';
 import TierLabel from '../tier/TierLabel';
 import DiscoverRankingCard from './DiscoverRankingCard';
-import { buildDiscoverCommunityBoard } from '../../lib/discoverCommunityBoard';
+import { buildDiscoverCommunityBoard } from '../../lib/community/discoverCommunityBoard';
 
 function BoardPreview({ template }) {
   const { t } = useTranslation();

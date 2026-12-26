@@ -1,3 +1,4 @@
+// หน้าที่: ผู้ใช้ที่ล็อกอินอยู่
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../components/ui/Toast';

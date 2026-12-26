@@ -1,3 +1,4 @@
+// หน้าที่: ยอดโหวตและคอมเมนต์ล่าสุดของการ์ดที่แสดงอยู่ (/api/social-state)
 import { assertId, requestErrorResponse } from '../lib/request-guard.js';
 
 // Refresh just counters for the cards already on screen; keep feed order and

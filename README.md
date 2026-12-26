@@ -2,6 +2,8 @@
 
 **Tear of God** is a social platform for creating, sharing, and debating tier lists. Think of it as a community-driven ranking tool — users pick a template (a set of items to rank), drag items into custom tiers (S/A/B/C/D or any labels they choose), and publish their rankings. Others can vote, comment, and follow creators. Each template also has a **Community Average** that aggregates every published ranking into a single consensus view. The app is built for University of Phayao students, with built-in faculty/major data, and supports both English and Thai interfaces.
 
+หาไม่เจอว่าโค้ดส่วนไหนอยู่ที่ไหน ดู [CODE_MAP.md](CODE_MAP.md)
+
 ## Features
 
 - Create and share tier lists from community templates
@@ -43,16 +45,17 @@ Brand assets in `public/` share the app's theme palette. Run `node scripts/rende
 ├── functions/api/       Cloudflare Pages Functions (backend endpoints + admin/)
 ├── src/
 │   ├── pages/           User and admin page components
-│   ├── components/      Reusable UI (admin/, discover/, feed/, layout/, post/, template/, tier/, ui/)
-│   ├── lib/             Core utilities (api client, auth, format, tiers, colors, university, share, export)
+│   ├── components/      Reusable UI, one folder per area (admin, auth, feed, share, tier, ui, ...)
+│   ├── lib/             api client at the top; editor/, community/, export/, refresh/, profile/, utils/
 │   ├── context/         User, theme and bookmark state
 │   ├── locales/         i18n translations (en.json, th.json)
 ├── schema.sql           Fresh/local database schema
 ├── migrations/          Historical migrations before the active baseline
 ├── migrations-active/   Current baseline and incremental migrations
+├── config/              Extra wrangler configs used only for migrations
 ├── scripts/             Maintenance and k6 report tools
-├── tests/               Standalone regressions, fixtures, k6 scenarios and output
-└── docs/                Internal planning documents
+├── tests/               Automated (local/) and manual checks, fixtures, k6 scenarios
+└── docs/                Documents by type (see docs/README.md)
 ```
 
 ## Setup
@@ -76,12 +79,12 @@ npm run dev:full       # build + wrangler pages dev dist
 
 Browser acceptance for Discover, Profile pagination/pins and two-account comments
 runs against a separate Local D1 state using Chromium directly. See
-[Local Browser QA](docs/local-browser-qa.md) for setup and
-[the latest results](docs/browser-qa-2026-10-09.md) for coverage and limitations.
+[Local Browser QA](docs/guides/local-browser-qa.md) for setup and
+[the latest results](docs/reports/browser-qa-2026-10-09.md) for coverage and limitations.
 
 Classification now uses `hashtags` only. `rankings` and `templates` no longer
 have a `category` column in the fresh schema. Existing databases need the staged
-[hashtags-only migration](docs/hashtags-only-migration.md): apply 0009, deploy the
+[hashtags-only migration](docs/guides/hashtags-only-migration.md): apply 0009, deploy the
 new app, then apply 0010. Do not apply 0010 while the old app is still running.
 
 Schema in `schema.sql`: profiles, follows, topic_follows, rankings, items, ranking_items, votes, comments, templates, template_views, template_items, ranking_item_scores, profile_pins, template_reactions, template_comments, reports.
@@ -167,8 +170,8 @@ HTML reports in `tests/reports/` are generated output, not committed application
 Local auth and k6 safety regressions run without a production connection:
 
 ```
-node tests/local/auth-regression.mjs
-node tests/local/k6-auth-safety.mjs
+node tests/local/auth/auth-regression.mjs
+node tests/local/auth/k6-auth-safety.mjs
 ```
 
 ## Architecture Notes
@@ -178,10 +181,10 @@ node tests/local/k6-auth-safety.mjs
 - **Pages SPA routing** — Static deep links rely on Cloudflare Pages' SPA fallback when no top-level `404.html` exists. `/api/*` remains handled by Pages Functions, and static assets are served directly; no catch-all `_redirects` rule is required.
 - **Home feed** — "Trending" ranks posts by freshness and engagement; "For You" uses template, hashtag, and explicit topic-follow signals (a followed topic can surface a matching post on its own) with a session-stable seeded mix; "Following" shows the newest posts from followed accounts. Guests can scroll Trending, while every feed interaction opens a login/sign-up prompt and all non-auth deep links redirect through login with a safe return path.
 - **Community Average** — Aggregated tier rankings per template, computed from frozen `ranking_item_scores` (score = tier position at time of publish). Supports time-period filtering. Includes self-healing backfill if scores are missing for older rankings.
-- **Timestamps** — D1 returns `created_at`/`updated_at` as `"YYYY-MM-DD HH:MM:SS"` in UTC with no timezone marker. Always parse through `parseDbDate()` / `formatDbDate()` in `src/lib/format.js` — never pass raw D1 timestamps to `new Date()`.
+- **Timestamps** — D1 returns `created_at`/`updated_at` as `"YYYY-MM-DD HH:MM:SS"` in UTC with no timezone marker. Always parse through `parseDbDate()` / `formatDbDate()` in `src/lib/utils/format.js` — never pass raw D1 timestamps to `new Date()`.
 - **Theme** — Dark/light toggle persisted to `localStorage`, respects system preference on first visit.
 
 ## Known Gaps
 
-- There is no unified test-runner script or CI/CD pipeline; local regression scripts under `tests/local/` are run individually and deploys remain manual.
+- There is no CI/CD pipeline; run `npm test` locally (see `tests/README.md`). Deploys remain manual.
 - k6 mutation runs intentionally leave their isolated accounts and votes in local D1 until the local database is reset.

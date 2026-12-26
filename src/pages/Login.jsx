@@ -1,5 +1,6 @@
+// หน้าที่: หน้าล็อกอินและสมัครสมาชิก
 import { useState, useMemo } from 'react';
-import { FACULTIES, UP_UNIVERSITY_NAME, getMajorsForFaculty, getAdmissionYears } from '../lib/university';
+import { FACULTIES, UP_UNIVERSITY_NAME, getMajorsForFaculty, getAdmissionYears } from '../lib/profile/university';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +8,7 @@ import { useUser } from '../context/UserContext';
 import { useToast } from '../components/ui/Toast';
 import { registerUser, loginUser, syncGoogleUser } from '../lib/api';
 import { signInWithGoogle } from '../lib/firebase';
-import { returnPath } from '../lib/navigation';
+import { returnPath } from '../lib/utils/navigation';
 import RipMark from '../components/ui/RipMark';
 import AuthVisualPanel from '../components/auth/AuthVisualPanel';
 

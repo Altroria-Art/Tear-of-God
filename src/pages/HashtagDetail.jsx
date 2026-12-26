@@ -1,3 +1,4 @@
+// หน้าที่: หน้าหัวข้อทั้งหมดของแฮชแท็กหนึ่ง
 import BackButton from '../components/ui/BackButton';
 import TierLoader from '../components/ui/TierLoader';
 import { useState, useEffect } from 'react';

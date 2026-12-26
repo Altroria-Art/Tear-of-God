@@ -1,3 +1,4 @@
+// หน้าที่: หน้าสำรองเมื่อหน้าใดพัง
 import { Component } from 'react';
 import { withTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';

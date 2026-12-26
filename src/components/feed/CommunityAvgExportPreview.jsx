@@ -1,5 +1,6 @@
+// หน้าที่: ตัวอย่างรูปส่งออกของค่าเฉลี่ยชุมชน (เรียก ExportCard)
 import { useTranslation } from 'react-i18next';
-import ExportCard from '../ui/ExportCard';
+import ExportCard from '../share/ExportCard';
 
 /**
  * Backwards-compatibility wrapper for Community Average export preview.

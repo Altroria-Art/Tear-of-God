@@ -1,24 +1,25 @@
+// หน้าที่: หน้ารายละเอียดหัวข้อและอันดับของคนอื่น
 import BackButton from '../components/ui/BackButton';
 import { ArrowLeft as BackArrow } from 'lucide-react';
 import TopicRankActions from '../components/template/TopicRankActions';
 import { useState, useEffect, useRef } from 'react'
-import useCooldown from '../lib/useCooldown'
+import useCooldown from '../lib/editor/useCooldown'
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import { ThumbsUp, ThumbsDown, MessageSquare, Share2, Download, Star, ListOrdered, Eye, Flag, Trash2, Swords, Clock } from 'lucide-react'
-import { loginPath } from '../lib/navigation'
+import { loginPath } from '../lib/utils/navigation'
 import Avatar from '../components/ui/Avatar'
 import Pagination from '../components/ui/Pagination'
 import SortDropdown from '../components/ui/SortDropdown'
 import { useUser } from '../context/UserContext'
 import { useToast } from '../components/ui/Toast'
-import ShareExportModal from '../components/ui/ShareExportModal'
+import ShareExportModal from '../components/share/ShareExportModal'
 import Modal from '../components/ui/Modal'
-import ExportCard from '../components/ui/ExportCard'
+import ExportCard from '../components/share/ExportCard'
 import { fetchTemplate, fetchRankings, recordTemplateView, fetchTemplateReaction, voteTemplate, voteRanking, reportTemplate, deleteTemplate } from '../lib/api'
-import { createPendingGuard } from '../lib/pendingGuard'
-import { formatCount, timeAgo, formatRemainingCooldown } from '../lib/format'
-import { shareUrl } from '../lib/share'
-import { normalizeImageUrl } from '../lib/images'
+import { createPendingGuard } from '../lib/utils/pendingGuard'
+import { formatCount, timeAgo, formatRemainingCooldown } from '../lib/utils/format'
+import { shareUrl } from '../lib/export/share'
+import { normalizeImageUrl } from '../lib/utils/images'
 import TierRow from '../components/feed/TierRow'
 import HashtagList from '../components/template/HashtagList'
 import BookmarkButton from '../components/template/BookmarkButton'
@@ -101,7 +102,7 @@ function RankingCard({ ranking, tiersDef }) {
   const location = useLocation()
   const toast = useToast()
   const { t } = useTranslation()
-  // seed จาก ranking.user_vote เท่านั้น — ห้าม useState(null) เฉยๆ (ดู docs/feature-like-dislike-voting.md §8)
+  // seed จาก ranking.user_vote เท่านั้น — ห้าม useState(null) เฉยๆ (ดู docs/features/feature-like-dislike-voting.md §8)
   const [userVote, setUserVote] = useState(ranking.user_vote ?? null)
   const [likes, setLikes] = useState(ranking.stats?.likes || 0)
   const [dislikes, setDislikes] = useState(ranking.stats?.dislikes || 0)

@@ -1,3 +1,4 @@
+// หน้าที่: คอมเมนต์ของโพสต์อันดับ (/api/comments)
 import { INPUT_LIMITS, assertId, assertString, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
 import { maybeNotifyTrending } from '../lib/notifications.js';
 import { deleteComment } from '../lib/comment-delete.js';

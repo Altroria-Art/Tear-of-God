@@ -70,7 +70,7 @@ Responsive web application รันบน browser สมัยใหม่ (Chr
 
 **ภาษา (i18n):** รองรับไทย/English สลับจากปุ่มบน Navbar ผ่าน `react-i18next` — key ทั้งหมดอยู่ใน `src/locales/{en,th}.json`, component ไม่มี hardcoded string
 
-**Tier labels เป็นข้อมูล:** ชุด labels ของแต่ละ Template เก็บในคอลัมน์ `templates.tiers` (JSON) — ผู้สร้างกำหนดเองได้ (รวมชื่อไทย) สีของ tier มาจาก field `color` ของแต่ละ label เอง (apply เป็น inline style ผ่าน component `<TierLabel>` เดียว ไม่ใช้วิธี index แผนที่ด้วยชื่อ label — ดู `docs/tier-list-ui-fix-plan.md`)
+**Tier labels เป็นข้อมูล:** ชุด labels ของแต่ละ Template เก็บในคอลัมน์ `templates.tiers` (JSON) — ผู้สร้างกำหนดเองได้ (รวมชื่อไทย) สีของ tier มาจาก field `color` ของแต่ละ label เอง (apply เป็น inline style ผ่าน component `<TierLabel>` เดียว ไม่ใช้วิธี index แผนที่ด้วยชื่อ label — ดู `docs/plans/tier-list-ui-fix-plan.md`)
 
 ---
 
@@ -353,7 +353,7 @@ erDiagram
 
 ### 7.2 Key UI Components
 - **Ranking Canvas** — reusable component ใช้ทั้งตอนสร้างและตอน remix, รับ prop เป็น tier labels (ค่าเริ่มต้น S/A/B/C/D หรือที่ Template กำหนด) และ item list
-- **Tier Color Convention** — สีของ tier มาจาก field `color` ของ tier นั้น ๆ เอง (ค่าเริ่มต้น S=แดง, A=ส้ม, B=เหลือง, C=เขียว, D=ฟ้า) เก็บเป็นสไตล์ `bg-[#hex]` แล้ว apply เป็น inline style — badge ทุกจุดเรนเดอร์ผ่าน component `<TierLabel>` เดียวกันทั้งหมด (ดู docs/tier-list-ui-fix-plan.md)
+- **Tier Color Convention** — สีของ tier มาจาก field `color` ของ tier นั้น ๆ เอง (ค่าเริ่มต้น S=แดง, A=ส้ม, B=เหลือง, C=เขียว, D=ฟ้า) เก็บเป็นสไตล์ `bg-[#hex]` แล้ว apply เป็น inline style — badge ทุกจุดเรนเดอร์ผ่าน component `<TierLabel>` เดียวกันทั้งหมด (ดู docs/plans/tier-list-ui-fix-plan.md)
 - **Quick Add Items** — text parser ที่รับ comma-separated string แล้ว generate เป็น item card อัตโนมัติ (ตรงกับ FR-6)
 
 ---
@@ -426,7 +426,7 @@ Proposal ไม่ได้ลงรายละเอียดระดับ i
 
 1. **[เดิม] BaaS ไม่มี custom backend** — decision นี้ล้าสมัยแล้ว ทีมเปลี่ยนมาเขียน custom backend เองเป็น Cloudflare Pages Functions (`functions/api/`) บน D1 แทน BaaS ตรงๆ ตาม Supabase; เหตุผลไม่ได้บันทึกไว้ในเอกสาร แต่ผลคือได้ควบคุม business logic เต็มที่และไม่ผูกกับ RLS policy ของผู้ให้บริการรายเดียว
 2. **Remix เพิ่ม item เข้า shared pool** — item ใหม่ที่เพิ่มระหว่าง remix ถูก insert เข้า `items` (item กลาง) แล้วผูกเพิ่มใน `template_items` ของ template เดิม (ไม่ใช่แยกเฉพาะ ranking ของคนนั้น) เพื่อให้คน remix คนถัดไปเห็น item ครบและสถิติสะสมถูกต้อง — ของเดิมใน `items` ไม่ถูกแก้ ลบ หรือย้ายออกจาก template เดิม แก้ได้แค่ "เพิ่ม"
-3. **Personalized feed แบบ query-time** — ใช้ hashtags และ topic follows แทน category; candidate pool/cache และดัชนีช่วยจำกัด reads โดยไม่ทำ query หมวดหมู่เดิม ดู `functions/lib/home-feed.js` และ `docs/home-feed-quota-2026-09-28.md` สำหรับ implementation/ผลวัดตามเวอร์ชัน (NFR-5)
+3. **Personalized feed แบบ query-time** — ใช้ hashtags และ topic follows แทน category; candidate pool/cache และดัชนีช่วยจำกัด reads โดยไม่ทำ query หมวดหมู่เดิม ดู `functions/lib/home-feed.js` และ `docs/performance/home-feed-quota-2026-09-28.md` สำหรับ implementation/ผลวัดตามเวอร์ชัน (NFR-5)
 4. **Admin เป็น protected route ใน SPA เดียวกัน** — ✅ implement แล้ว ไม่ใช่แอปแยก ใช้ role-based guard ผ่าน `profiles.role` (มีจริงแล้วใน `schema.sql`) — ทุก `functions/api/admin/*` handler ตรวจ role จาก DB ผ่าน `_check.js` ทุก request (ผู้ใช้ปกติได้ 403)
 5. **ตัดโหมด Top 10 ออกจาก Scope** — ทีมตัดสินใจตัดโหมด Top 10 ออก เพื่อโฟกัสที่การจัดอันดับ Tier List แบบยืดหยุ่น (Custom Tiers) และการวิเคราะห์ Community Average ได้อย่างสมบูรณ์และชัดเจนที่สุด
 6. **Template / Community Average — ✅ implement แล้ว** (เดิม §9 ข้อนี้เขียนตอนยังเป็น mock data):

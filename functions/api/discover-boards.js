@@ -1,3 +1,4 @@
+// หน้าที่: กระดานค่าเฉลี่ยของหลายหัวข้อสำหรับหน้า Discover (/api/discover-boards)
 import { assertId, RequestError, requestErrorResponse, internalErrorResponse } from '../lib/request-guard.js';
 import { publicResponseCache } from '../lib/public-response-cache.js';
 import { templateUsageSql } from '../lib/template-usage.js';

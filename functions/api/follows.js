@@ -1,3 +1,4 @@
+// หน้าที่: ติดตามผู้ใช้ และรายชื่อผู้ติดตาม (/api/follows)
 import { assertId, assertString, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
 
 export async function onRequest({ request, env, data: auth }) {

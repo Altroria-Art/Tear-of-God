@@ -1,3 +1,4 @@
+// หน้าที่: เลื่อนขึ้นบนสุดเมื่อเปลี่ยนหน้า
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 

@@ -1,20 +1,21 @@
+// หน้าที่: หน้าโปรไฟล์และแก้ไขโปรไฟล์
 import BackButton from '../components/ui/BackButton';
 import { ArrowLeft as BackArrow } from 'lucide-react';
-import { parseHashtags } from '../lib/hashtags';
+import { parseHashtags } from '../lib/utils/hashtags';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
-import { returnPath } from '../lib/navigation';
+import { returnPath } from '../lib/utils/navigation';
 import { ThumbsUp, MessageSquare, Crown, Pin, Award, LayoutGrid, Swords, Bookmark, Plus } from 'lucide-react';
 import BadgeGallery from '../components/user/BadgeGallery';
 import SavedTopics from '../components/template/SavedTopics';
 import { useUser } from '../context/UserContext';
 import { fetchRankings, fetchRanking, updateProfile, equipBadge, fetchUserProfile, toggleFollow, fetchFollowList, uploadImage, setProfilePin, fetchUserDuels } from '../lib/api';
-import { prepareAvatarUpload } from '../lib/avatarUpload';
-import { timeAgo, formatDbDate } from '../lib/format';
-import { buildTierRows } from '../lib/tiers';
-import { normalizeImageUrl } from '../lib/images';
-import { getBadgeStates } from '../lib/badges';
-import { FACULTIES, UP_UNIVERSITY_NAME, getMajorsForFaculty, getAdmissionYears } from '../lib/university';
+import { prepareAvatarUpload } from '../lib/profile/avatarUpload';
+import { timeAgo, formatDbDate } from '../lib/utils/format';
+import { buildTierRows } from '../lib/editor/tiers';
+import { normalizeImageUrl } from '../lib/utils/images';
+import { getBadgeStates } from '../lib/profile/badges';
+import { FACULTIES, UP_UNIVERSITY_NAME, getMajorsForFaculty, getAdmissionYears } from '../lib/profile/university';
 import TierLabel from '../components/tier/TierLabel';
 import Modal from '../components/ui/Modal';
 import Pagination from '../components/ui/Pagination';
@@ -231,7 +232,7 @@ export default function Profile() {
   const fileInputRef = useRef(null);
 
   // 📍 ปีที่เข้าศึกษา (รหัสรุ่น) สร้างจากวันที่ปัจจุบัน: 38 (=พ.ศ.2538) ถึงสองหลักปี พ.ศ. ปัจจุบัน
-  // เดินเพิ่มเองทุกต้นปี ไม่ต้องแก้ไฟล์ — ดู src/lib/university.js
+  // เดินเพิ่มเองทุกต้นปี ไม่ต้องแก้ไฟล์ — ดู src/lib/profile/university.js
   const admissionYears = useMemo(() => getAdmissionYears().reverse(), []);
 
   const [isFollowing, setIsFollowing] = useState(false);

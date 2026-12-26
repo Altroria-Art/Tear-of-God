@@ -1,3 +1,4 @@
+// หน้าที่: หน้าขอรหัสรีเซ็ตรหัสผ่าน
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Loader2 } from 'lucide-react';

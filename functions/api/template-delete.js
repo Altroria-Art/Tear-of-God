@@ -1,3 +1,4 @@
+// หน้าที่: เจ้าของหรือแอดมินลบหัวข้อ (/api/template-delete)
 // POST /api/template-delete — creator ลบ template ของตัวเอง (หรือ admin)
 // body: { template_id }
 // A2: authorization = creator_id ตรงกับ session user, หรือ admin; ลบ dependencies

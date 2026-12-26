@@ -1,3 +1,4 @@
+// หน้าที่: สร้างแจ้งเตือน ถ้าพลาดจะไม่ทำให้การโหวตหรือคอมเมนต์ล้ม
 // Shared notification helpers. These writes are intentionally best-effort:
 // a notification must never make the user's primary action (vote/comment)
 // fail if the notification table is temporarily unavailable.

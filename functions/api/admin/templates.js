@@ -1,3 +1,4 @@
+// หน้าที่: แอดมินดูและลบหัวข้อ
 // 📍 หน้าแอดมิน: จัดการ template (ดูรายการ, ลบ template)
 // ทุก action เริ่มด้วย requireAdmin(env, user_id) — ตรวจสิทธิ์จาก DB ก่อนจึงทำงาน
 // (ดู functions/api/admin/_check.js)
