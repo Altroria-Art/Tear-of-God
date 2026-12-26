@@ -1,3 +1,4 @@
+// หน้าที่: นับการเข้าชมหัวข้อครั้งเดียวต่อรอบ
 const STORAGE_PREFIX = 'tog:template-view:v1:';
 
 function storageKey(userId, templateId) {

@@ -1,3 +1,4 @@
+// หน้าที่: แถบเมนูล่างบนมือถือ
 import { Compass, Home, PlusCircle, User } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

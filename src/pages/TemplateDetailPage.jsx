@@ -1,3 +1,4 @@
+// หน้าที่: หน้ารายละเอียดหัวข้อและอันดับของคนอื่น
 import BackButton from '../components/ui/BackButton';
 import { ArrowLeft as BackArrow } from 'lucide-react';
 import TopicRankActions from '../components/template/TopicRankActions';

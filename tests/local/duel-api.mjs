@@ -268,7 +268,11 @@ for (const [userId, t1, t2, t3, t4] of [
 }
 
 // Expire Alice's cooldown so Alice can duel again after the 7-day cooldown period
-await db.prepare("UPDATE template_user_contributions SET cooldown_until = datetime(CURRENT_TIMESTAMP, '-1 hour') WHERE template_id = 'tpl_1' AND user_id = 'user_a'").run();
+// The cooldown trigger forbids editing an active row, so replace it with an already expired one.
+await db.batch([
+  db.prepare("DELETE FROM template_user_contributions WHERE template_id = 'tpl_1' AND user_id = 'user_a'"),
+  db.prepare("INSERT INTO template_user_contributions (template_id, user_id, current_ranking_id, cooldown_until, last_contributed_at) VALUES ('tpl_1', 'user_a', NULL, datetime(CURRENT_TIMESTAMP, '-1 hour'), datetime(CURRENT_TIMESTAMP, '-8 days'))"),
+]);
 
 // Now Alice duels again (or Eve duels Bob), community has 3 valid submissions (user_c, user_d, user_e)
 {
@@ -297,7 +301,10 @@ console.log('\n--- 5. Testing Client Spoofing Prevention ---');
 
 // Test: Client attempts to send fake similarity_score: 99 and fake owner_id: 'fake_user'
 {
-  await db.prepare("UPDATE template_user_contributions SET cooldown_until = datetime(CURRENT_TIMESTAMP, '-1 hour') WHERE template_id = 'tpl_1' AND user_id = 'user_e'").run();
+  await db.batch([
+    db.prepare("DELETE FROM template_user_contributions WHERE template_id = 'tpl_1' AND user_id = 'user_e'"),
+    db.prepare("INSERT INTO template_user_contributions (template_id, user_id, current_ranking_id, cooldown_until, last_contributed_at) VALUES ('tpl_1', 'user_e', NULL, datetime(CURRENT_TIMESTAMP, '-1 hour'), datetime(CURRENT_TIMESTAMP, '-8 days'))"),
+  ]);
   const { response, json } = await callDuelEndpoint(db, {
     method: 'POST',
     user: { id: 'user_e', username: 'eve' },

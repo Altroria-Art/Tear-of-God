@@ -1,3 +1,4 @@
+// หน้าที่: แถว tier หนึ่งแถวบนการ์ด
 import { useState } from 'react';
 import TierLabel from '../tier/TierLabel';
 import { useTranslation } from 'react-i18next';

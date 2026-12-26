@@ -1,3 +1,4 @@
+// หน้าที่: กล่องแชร์และดาวน์โหลดรูป
 import React, { useEffect, useRef, useState } from 'react';
 import Modal from './Modal';
 import { copyToClipboard } from '../../lib/share';

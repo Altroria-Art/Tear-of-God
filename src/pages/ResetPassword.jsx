@@ -1,3 +1,4 @@
+// หน้าที่: หน้าตั้งรหัสผ่านใหม่
 import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Check, Eye, EyeOff, Loader2, Mail } from 'lucide-react';

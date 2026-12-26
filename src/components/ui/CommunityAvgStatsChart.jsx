@@ -1,3 +1,4 @@
+// หน้าที่: กราฟสถิติความนิยมและรูปส่งออก
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext';
 import { STATS_FORMAT_LAYOUT } from '../../lib/statsChartLayout';

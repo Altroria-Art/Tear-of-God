@@ -2,6 +2,8 @@
 
 **Tear of God** is a social platform for creating, sharing, and debating tier lists. Think of it as a community-driven ranking tool — users pick a template (a set of items to rank), drag items into custom tiers (S/A/B/C/D or any labels they choose), and publish their rankings. Others can vote, comment, and follow creators. Each template also has a **Community Average** that aggregates every published ranking into a single consensus view. The app is built for University of Phayao students, with built-in faculty/major data, and supports both English and Thai interfaces.
 
+หาไม่เจอว่าโค้ดส่วนไหนอยู่ที่ไหน ดู [CODE_MAP.md](CODE_MAP.md)
+
 ## Features
 
 - Create and share tier lists from community templates

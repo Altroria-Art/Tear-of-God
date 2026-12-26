@@ -1,3 +1,4 @@
+// หน้าที่: ปักหมุดอันดับบนโปรไฟล์ (/api/profile-pins)
 import { assertId, assertInteger, assertEnum, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
 
 // Pin/unpin a user's own published rankings for the Taste Identity section.

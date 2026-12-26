@@ -1,3 +1,4 @@
+// หน้าที่: คำนวณตำแหน่งวางและกลุ่มของบนกระดาน
 // A tier's cards wrap on narrow screens. Test the row before the horizontal
 // midpoint so dropping on a later line cannot insert into the first line.
 export function getInsertIndexFromZone(zone, clientX, clientY, draggedId) {

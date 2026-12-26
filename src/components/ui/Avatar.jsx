@@ -1,3 +1,4 @@
+// หน้าที่: รูปโปรไฟล์ หรืออักษรย่อ
 import { useState } from 'react'
 import { UserIcon } from './Icons'
 

@@ -1,3 +1,4 @@
+// หน้าที่: รายการเมนูหลัก
 export function primaryNavigation(user) {
   return [
     { to: '/', icon: 'home', label: 'nav.home', exact: true },

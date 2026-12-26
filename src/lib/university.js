@@ -1,3 +1,4 @@
+// หน้าที่: คณะและสาขาของมหาวิทยาลัยพะเยา
 // 📍 ข้อมูลกลาง คณะ → สาขา ของมหาวิทยาลัยพะเยา (ดู docs/bio-university-dropdown-plan.md)
 // เป็น pure ESM: ไม่พึ่ง browser/Node API เพื่อให้ import ข้ามได้ทั้ง src/ (Vite) และ functions/ (Workers)
 // ที่เดียวกับที่เป็น المرجعสำหรับหน้าแก้ไขโปรไฟล์ และ validation ฝั่ง server (functions/api/auth.js)

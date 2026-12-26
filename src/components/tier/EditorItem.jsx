@@ -1,3 +1,4 @@
+// หน้าที่: ของหนึ่งชิ้นบนกระดานจัดอันดับ
 import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

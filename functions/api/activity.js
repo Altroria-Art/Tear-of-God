@@ -1,3 +1,4 @@
+// หน้าที่: กิจกรรมของคนที่ติดตาม (/api/activity) หน้าเว็บปัจจุบันไม่ได้เรียกใช้
 // Read-only activity feed for the people the current viewer follows.
 // Events are derived from existing follows, rankings, and votes tables so the
 // feed stays useful without introducing a second activity log to maintain.

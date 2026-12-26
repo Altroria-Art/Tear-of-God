@@ -1,3 +1,4 @@
+// หน้าที่: ไลก์และดิสไลก์โพสต์อันดับ (/api/votes)
 import { assertId, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
 import { maybeNotifyTrending, recordLikeDigest } from '../lib/notifications.js';
 

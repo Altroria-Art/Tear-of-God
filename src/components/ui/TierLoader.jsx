@@ -1,3 +1,4 @@
+// หน้าที่: ภาพระหว่างรอโหลด
 import { useTranslation } from 'react-i18next';
 
 export default function TierLoader() {

@@ -1,3 +1,4 @@
+// หน้าที่: แถบเลื่อนกระดานหัวข้อในหน้า Discover
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, LayoutGrid, ListOrdered } from 'lucide-react';

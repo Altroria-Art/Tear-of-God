@@ -1,3 +1,4 @@
+// หน้าที่: การ์ดที่ถูกแปลงเป็นรูป PNG
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { formatHashtags } from '../../lib/hashtags';

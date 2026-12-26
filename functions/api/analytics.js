@@ -1,3 +1,4 @@
+// หน้าที่: รับเหตุการณ์การใช้งานจากหน้าเว็บ (/api/analytics)
 import {
   assertEnum,
   assertId,

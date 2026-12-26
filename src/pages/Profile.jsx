@@ -1,3 +1,4 @@
+// หน้าที่: หน้าโปรไฟล์และแก้ไขโปรไฟล์
 import BackButton from '../components/ui/BackButton';
 import { ArrowLeft as BackArrow } from 'lucide-react';
 import { parseHashtags } from '../lib/hashtags';

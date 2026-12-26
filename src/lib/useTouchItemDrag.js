@@ -1,3 +1,4 @@
+// หน้าที่: ลากของด้วยนิ้วบนมือถือ
 import { useEffect } from 'react';
 
 const HOLD_MS = 200;

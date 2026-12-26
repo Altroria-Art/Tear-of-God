@@ -1,3 +1,4 @@
+// หน้าที่: QR code สำหรับแชร์
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 

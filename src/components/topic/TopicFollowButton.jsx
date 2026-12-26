@@ -1,3 +1,4 @@
+// หน้าที่: ปุ่มติดตามแฮชแท็กหรือหัวข้อ
 import { useEffect, useMemo, useState } from 'react';
 import { BellPlus, Check } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';

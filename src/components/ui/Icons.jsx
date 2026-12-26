@@ -1,3 +1,4 @@
+// หน้าที่: ไอคอน SVG รุ่นเดิม (ของใหม่ใช้ lucide-react)
 // Hand-rolled inline SVGs so the scaffold stays dependency-free. Every icon
 // inherits `currentColor`, so color comes from the parent's text class.
 

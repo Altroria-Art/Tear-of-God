@@ -1,3 +1,4 @@
+// หน้าที่: เตรียมข้อมูลตัวอย่างบนการ์ดหัวข้อ
 // Preview data normalizer for TemplateCard.
 //
 // Rules:

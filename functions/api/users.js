@@ -1,3 +1,4 @@
+// หน้าที่: โปรไฟล์สาธารณะและรสนิยมของผู้ใช้ (/api/users)
 import { internalErrorResponse } from '../lib/request-guard.js';
 import { calculateUnlockedBadges, HASHTAG_BADGE_IDS, normalizeHashtag, parseEquippedBadgeMeta } from '../lib/badges.js';
 

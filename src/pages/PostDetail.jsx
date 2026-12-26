@@ -1,3 +1,4 @@
+// หน้าที่: หน้าโพสต์อันดับหนึ่งรายการ
 import BackButton from '../components/ui/BackButton';
 import TopicRankActions from '../components/template/TopicRankActions';
 import { useState, useEffect, useRef } from 'react'

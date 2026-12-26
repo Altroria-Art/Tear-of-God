@@ -1,3 +1,4 @@
+// หน้าที่: นับถอยหลังช่วงพักของหัวข้อ
 import { useEffect, useMemo, useState } from 'react';
 
 // Use the server's remaining duration so a client's clock/time zone cannot

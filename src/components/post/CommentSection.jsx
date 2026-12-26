@@ -1,3 +1,4 @@
+// หน้าที่: รายการคอมเมนต์และช่องพิมพ์
 import { useState, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Reply, Flag, X, Trash2, MessageSquare } from 'lucide-react'

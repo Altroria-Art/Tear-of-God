@@ -13,6 +13,14 @@ Social tier-list app. React 19 + Vite 8 (ESM, `.jsx`), Tailwind CSS 4 (`@tailwin
 
 There are no npm test or typecheck scripts; do not invent them. Run applicable standalone checks with `node tests/local/<name>.mjs`. Fixtures, helpers and k6 scenarios are not standalone Node tests. Browser/real-flow/rehearsal checks require their documented setup; do not count source inspection as Browser QA.
 
+## Cloudflare Free plan (hard rule)
+
+Everything must stay within the Cloudflare Free plan. Do not enable a paid plan or paid feature. Before adding anything that costs requests, D1 rows read/written, or R2 storage/operations, check the current limits and state the estimate. This covers tests and one-off checks too: run tests against local simulations, and when a check must touch the real account, keep it read-only where possible and report rows read/written.
+
+As checked on 2026-12-26: Pages Functions 100,000 requests/day; D1 5M rows read and 100,000 rows written/day (index writes count), 5 GB. Exceeding these fails requests rather than billing. R2 free tier is 10 GB-month, 1M Class A and 10M Class B operations/month; **usage above it can be billed**, and budget alerts only notify.
+
+`functions/api/upload.js` stops R2 uploads at 8 GB total using the `storage_usage` table. Apply `migrations-active/0030_storage_usage.sql` to an existing database **before** deploying that code, or uploads fail. Any new code that writes to R2 must go through the same counter.
+
 ## Backend (functions/api/)
 
 Each file exports `onRequest` (or method-specific `onRequestGet`/`onRequestPost`) and receives `{ request, env }`. `env.tear_of_god_db` is the D1 binding (see `wrangler.toml`). Query with `db.prepare(sql).bind(...).all()` / `.first()` / `.run()`, never string-interpolate user input into SQL. `crypto.randomUUID()` and `crypto.subtle` are available as Workers globals — do not `import crypto from 'crypto'` (Node built-in, unavailable here). Node-only packages have been cleaned up and do not run in this runtime.
@@ -22,6 +30,8 @@ Each file exports `onRequest` (or method-specific `onRequestGet`/`onRequestPost`
 Auth for email/password lives in `functions/api/auth.js` against the `profiles` table in D1 — there is no Supabase client anywhere in `src/`. Google sign-in goes through Firebase Auth (`src/lib/firebase.js`, config currently hardcoded inline, not env-driven). `.env.example` is already clean (comments only) — all runtime config lives in Cloudflare Workers bindings (D1 `tear_of_god_db`, R2 `STORAGE`) and the hardcoded Firebase config; there are no `VITE_*` env vars in use. Do not introduce `VITE_*`/dotenv usage for new features.
 
 ## Conventions
+
+- `CODE_MAP.md` (Thai) maps folders, features and tables. Each source file starts with a `// หน้าที่:` line; keep both current when adding or moving files.
 
 - Components are default-exported with `.jsx` extension; import paths are extension-less (`./TierRow`).
 - Pages in `src/pages/`, components grouped by area in `src/components/{feed,layout,ui}/`.

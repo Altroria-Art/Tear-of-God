@@ -1,3 +1,4 @@
+// หน้าที่: หน้าสร้างหัวข้อใหม่พร้อมอันดับแรก
 import BackButton from '../components/ui/BackButton';
 import { ArrowLeft as BackArrow } from 'lucide-react';
 import TearMascot from '../components/ui/TearMascot';

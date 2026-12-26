@@ -15,28 +15,34 @@ try {
   const schema = await readFile(new URL('../../schema.sql', import.meta.url), 'utf8');
   await db.batch(schema.split(/\r?\n/).filter(line => !line.trimStart().startsWith('--')).join('\n').split(SQL_SCRIPT_SEPARATOR).map(sql => sql.trim()).filter(Boolean).map(sql => db.prepare(sql)));
   await db.prepare("INSERT INTO profiles(id,username,email) VALUES ('creator','Topic creator','private@example.test'),('author','Latest author','author@example.test'),('viewer','Viewer','viewer@example.test')").run();
+  const insertRows = (table, columns, rows) => db.prepare(`INSERT INTO ${table}(${columns.join(',')}) SELECT ${columns.map((_, i) => `json_extract(value,'$[${i}]')`).join(',')} FROM json_each(?)`).bind(JSON.stringify(rows));
   const tiers = [{ label: 'S', color: '#123456' }, { label: 'แนะนำสำหรับเด็กมหาลัย', color: 'bg-[#abcdef]' }, { label: 'ว่าง', color: '#987654' }];
   for (const count of [0, 12, 13, 100, 500]) {
     const id = `topic-${count}`;
     await db.prepare('INSERT INTO templates(id,title,creator_id,tiers) VALUES (?,?,?,?)').bind(id, `Topic ${count}`, 'creator', JSON.stringify(tiers)).run();
     await db.prepare("INSERT INTO rankings(id,template_id,title,user_id,created_at,comments_count) VALUES (?,?,?,'creator','2026-01-01 00:00:00',1),(?,?,?,'author','2026-01-02 00:00:00',3)")
       .bind(`old-${count}`, id, 'Old post', `new-${count}`, id, 'Latest post').run();
-    const statements = [];
     await db.prepare("INSERT INTO rankings(id,template_id,title,user_id,created_at) VALUES (?,?,?,'author','2025-12-31 00:00:00')").bind(`superseded-${count}`, id, 'Superseded vote').run();
     await db.prepare('INSERT INTO template_comments(id,template_id,user_id,content) VALUES (?,?,?,?)').bind(`comment-${count}`, id, 'viewer', 'Community discussion').run();
+    const items = [], rankingItems = [], templateItems = [], scores = [];
     for (let item = 0; item < count; item++) {
       const itemId = `${id}-${item}`;
-      statements.push(db.prepare('INSERT INTO items(id,name,image_url) VALUES (?,?,?)').bind(itemId, `รายการที่ ${item} ${'ชื่อภาษาไทยยาว'.repeat(6)}`, item === 0 ? '/broken-qa-image.png' : null));
-      statements.push(db.prepare('INSERT INTO ranking_items(id,ranking_id,item_id,tier,position) VALUES (?,?,?,?,?)').bind(itemId, `new-${count}`, itemId, tiers[item % 2].label, item));
-      statements.push(db.prepare('INSERT INTO template_items(id,template_id,item_id,position) VALUES (?,?,?,?)').bind(itemId, id, itemId, item));
+      items.push([itemId, `รายการที่ ${item} ${'ชื่อภาษาไทยยาว'.repeat(6)}`, item === 0 ? '/broken-qa-image.png' : null]);
+      rankingItems.push([itemId, `new-${count}`, itemId, tiers[item % 2].label, item]);
+      templateItems.push([itemId, id, itemId, item]);
       // Unscored items stay visible; historical votes cannot inflate the mean.
       if (item === count - 1) continue;
       for (const [post, score] of [[`old-${count}`, 1], [`superseded-${count}`, 1], [`new-${count}`, 3]]) {
-        statements.push(db.prepare('INSERT INTO ranking_item_scores(id,ranking_id,template_id,item_id,tier_index,score,created_at) VALUES (?,?,?,?,?,?,?)')
-          .bind(`${post}-${item}`, post, id, itemId, 3 - score, score, '2026-01-01 00:00:00'));
+        scores.push([`${post}-${item}`, post, id, itemId, 3 - score, score, '2026-01-01 00:00:00']);
       }
     }
-    if (statements.length) await db.batch(statements);
+    // One statement per table: preparing thousands of statements through the Miniflare proxy is too slow.
+    if (count) await db.batch([
+      insertRows('items', ['id', 'name', 'image_url'], items),
+      insertRows('ranking_items', ['id', 'ranking_id', 'item_id', 'tier', 'position'], rankingItems),
+      insertRows('template_items', ['id', 'template_id', 'item_id', 'position'], templateItems),
+      insertRows('ranking_item_scores', ['id', 'ranking_id', 'template_id', 'item_id', 'tier_index', 'score', 'created_at'], scores),
+    ]);
   }
   await db.prepare("INSERT INTO templates(id,title,creator_id,tiers) VALUES ('unposted','Not posted','creator','[]'),('legacy','Legacy','creator','[]')").run();
   await db.batch(Array.from({ length: 13 }, (_, n) => db.prepare('INSERT INTO template_items(id,template_id,item_id,tier,position) VALUES (?,\'unposted\',?,\'S\',?)').bind(`pool-${n}`, `Legacy name ${n}`, n)));

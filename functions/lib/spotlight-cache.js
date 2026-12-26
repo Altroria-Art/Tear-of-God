@@ -1,3 +1,4 @@
+// หน้าที่: แคชของ Spotlight
 // 📍 Shared helper สำหรับ Cache API ของ /api/spotlights
 // ใช้สร้าง cache key ที่ตรงกันระหว่าง spotlights.js และ mutation endpoints
 // พร้อม helper ในการ invalidate cache ทันทีที่มีการสร้างหรือลบคอมเมนต์

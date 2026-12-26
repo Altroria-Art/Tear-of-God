@@ -1,3 +1,4 @@
+// หน้าที่: จำโพสต์ Trending ที่เคยเห็นแล้ว
 // Trending's persisted "seen" history. Previously seen cards were tracked only in
 // HomeFeed's in-memory seenFeedIdsRef, so an F5 lost everything and a reload
 // reshuffled already-seen cards back to the top. Now Trending remembers what the

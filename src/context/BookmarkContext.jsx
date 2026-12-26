@@ -1,3 +1,4 @@
+// หน้าที่: สถานะหัวข้อที่บันทึกไว้ ใช้ร่วมกันทุกหน้า
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useUser } from './UserContext';
 import { fetchBookmarkedTemplateIds, saveTemplate } from '../lib/api';

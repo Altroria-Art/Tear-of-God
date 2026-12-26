@@ -1,3 +1,4 @@
+// หน้าที่: รีเฟรชข้อมูลเป็นรอบและเมื่อแท็บอื่นแก้ข้อมูล
 import { createPollActivity, watchPollActivity } from './pollActivity.js';
 
 export const DATA_CHANGE_EVENT = 'tog-data-change';

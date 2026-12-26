@@ -1,3 +1,4 @@
+// หน้าที่: Spotlight รุ่นเดิม (/api/spotlights) หน้าเว็บปัจจุบันไม่ได้เรียกใช้
 import {
   emitCacheMetric,
   requestColo,

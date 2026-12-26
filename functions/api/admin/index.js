@@ -1,3 +1,4 @@
+// หน้าที่: ตัวเลขภาพรวมและ funnel ของแดชบอร์ดแอดมิน
 // 📍 หน้า Dashboard ของแอดมิน (สถิติภาพรวมของระบบ)
 // Phase 1: สร้างเฉพาะ action=stats เป็นของขวัญ/พื้นฐานให้ UI ใน Phase 3 ใช้ต่อ
 // ทุก action เริ่มด้วย requireAdmin(env, user_id) — ตรวจสิทธิ์จาก DB ก่อนจึงทำงาน
@@ -133,24 +134,16 @@ export async function onRequest({ request, env, data: auth }) {
     try {
       const [funnel, activity, dailyRows] = await Promise.all([
         db.prepare(`
-          WITH feed_step AS (
+          WITH visit_step AS (
             SELECT session_id, MIN(created_at) AS reached_at
             FROM analytics_events
-            WHERE event_name = 'feed_view' AND created_at >= datetime('now', ?)
+            WHERE created_at >= datetime('now', ?)
             GROUP BY session_id
-          ),
-          template_step AS (
-            SELECT e.session_id, MIN(e.created_at) AS reached_at
-            FROM analytics_events e
-            INNER JOIN feed_step prior ON prior.session_id = e.session_id
-            WHERE e.event_name = 'template_view'
-              AND e.created_at >= prior.reached_at
-            GROUP BY e.session_id
           ),
           start_step AS (
             SELECT e.session_id, MIN(e.created_at) AS reached_at
             FROM analytics_events e
-            INNER JOIN template_step prior ON prior.session_id = e.session_id
+            INNER JOIN visit_step prior ON prior.session_id = e.session_id
             WHERE e.event_name = 'ranking_start'
               AND e.created_at >= prior.reached_at
             GROUP BY e.session_id
@@ -172,8 +165,7 @@ export async function onRequest({ request, env, data: auth }) {
             GROUP BY e.session_id
           )
           SELECT
-            (SELECT COUNT(*) FROM feed_step) AS feed_view,
-            (SELECT COUNT(*) FROM template_step) AS template_view,
+            (SELECT COUNT(*) FROM visit_step) AS visit,
             (SELECT COUNT(*) FROM start_step) AS ranking_start,
             (SELECT COUNT(*) FROM publish_step) AS ranking_publish,
             (SELECT COUNT(*) FROM share_step) AS share_complete
@@ -219,20 +211,19 @@ export async function onRequest({ request, env, data: auth }) {
       ]);
 
       const stageDefinitions = [
-        ['feed_view', 'feed'],
-        ['template_view', 'template'],
+        ['visit', 'visit'],
         ['ranking_start', 'start'],
         ['ranking_publish', 'publish'],
         ['share_complete', 'share'],
       ];
-      const firstCount = Number(funnel?.feed_view) || 0;
+      const firstCount = Number(funnel?.visit) || 0;
       let previousCount = firstCount;
       const stages = stageDefinitions.map(([eventName, key], index) => {
         const count = Number(funnel?.[eventName]) || 0;
         const fromPrevious = index === 0 ? 100 : (previousCount > 0 ? Math.round((count / previousCount) * 100) : 0);
-        const fromFeed = firstCount > 0 ? Math.round((count / firstCount) * 100) : 0;
+        const fromVisit = firstCount > 0 ? Math.round((count / firstCount) * 100) : 0;
         previousCount = count;
-        return { key, event_name: eventName, sessions: count, from_previous: fromPrevious, from_feed: fromFeed };
+        return { key, event_name: eventName, sessions: count, from_previous: fromPrevious, from_visit: fromVisit };
       });
 
       const previousUsers = Number(activity?.previous_users) || 0;

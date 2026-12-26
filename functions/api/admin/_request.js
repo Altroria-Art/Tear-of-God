@@ -1,3 +1,4 @@
+// หน้าที่: ตรวจคำขอและจำกัดความถี่ของ API แอดมิน
 import {
   INPUT_LIMITS,
   assertEnum,

@@ -1,3 +1,4 @@
+// หน้าที่: ปุ่ม "จัดอันดับ" และ "ดูค่าเฉลี่ย" ของหัวข้อ
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 

@@ -1,3 +1,4 @@
+// หน้าที่: หน้ารายการแฮชแท็กยอดนิยม
 import BackButton from '../components/ui/BackButton';
 import TierLoader from '../components/ui/TierLoader';
 import { useState, useEffect, useRef } from 'react';

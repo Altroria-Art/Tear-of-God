@@ -1,3 +1,4 @@
+// หน้าที่: เลื่อนหน้าอัตโนมัติขณะลากของ
 import { useEffect, useRef } from 'react';
 
 // HTML5 drag & drop ไม่ auto-scroll หน้าให้เอง — ขณะลากการ์ด ถ้าเมาส์ลอยเข้าโซนขอบจอ

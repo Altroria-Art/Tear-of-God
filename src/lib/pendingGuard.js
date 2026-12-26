@@ -1,3 +1,4 @@
+// หน้าที่: กันกดซ้ำระหว่างรอคำตอบ
 // In-flight guard: 1 user action ที่ pending มีได้ไม่เกิน 1 request.
 //
 // ใช้แบบ per-component-instance (เก็บใน useRef) จึงเป็น per-resource โดยธรรมชาติ —

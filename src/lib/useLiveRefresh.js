@@ -1,3 +1,4 @@
+// หน้าที่: ตัวเชื่อม liveRefresh กับหน้า React
 import { useCallback, useEffect, useRef } from 'react';
 import { startLiveRefresh } from './liveRefresh';
 

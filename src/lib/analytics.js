@@ -1,3 +1,4 @@
+// หน้าที่: ส่งเหตุการณ์การใช้งานไป /api/analytics
 const SESSION_KEY = 'tog-analytics-session';
 const trackedOnce = new Set();
 let memorySessionId = null;

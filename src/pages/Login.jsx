@@ -1,3 +1,4 @@
+// หน้าที่: หน้าล็อกอินและสมัครสมาชิก
 import { useState, useMemo } from 'react';
 import { FACULTIES, UP_UNIVERSITY_NAME, getMajorsForFaculty, getAdmissionYears } from '../lib/university';
 import { Link, useLocation, useNavigate } from 'react-router-dom';

@@ -1,3 +1,4 @@
+// หน้าที่: กล่องชวนผู้เยี่ยมชมให้ล็อกอิน
 import { Link } from 'react-router-dom';
 import { LogIn, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

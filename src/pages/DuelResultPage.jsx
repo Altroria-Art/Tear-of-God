@@ -1,3 +1,4 @@
+// หน้าที่: หน้าผลดวลรสนิยม
 import BackButton from '../components/ui/BackButton';
 import PlayHeader from '../components/ui/PlayHeader';
 import React, { useState, useEffect } from 'react';

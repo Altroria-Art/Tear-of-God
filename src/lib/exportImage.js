@@ -1,3 +1,4 @@
+// หน้าที่: แปลงการ์ดเป็น PNG และดาวน์โหลด
 import { toPng } from 'html-to-image';
 
 // Real target sizes for exported PNGs. The modal preview may scale these down

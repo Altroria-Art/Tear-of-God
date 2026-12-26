@@ -1,3 +1,4 @@
+// หน้าที่: ชุดคำสั่งลบหัวข้อพร้อมข้อมูลลูก
 // Shared template-deletion statements — ใช้ร่วมกันระหว่าง admin delete
 // (functions/api/admin/templates.js) และ creator delete (functions/api/template-delete.js)
 // เพื่อไม่ให้มี business logic สองชุด

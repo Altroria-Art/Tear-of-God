@@ -1,7 +1,9 @@
+// หน้าที่: ฟังก์ชันเรียก API ทุกตัวของหน้าเว็บ แบ่งเป็นส่วนตามเรื่อง
 import i18n from '../i18n';
 import { createTemplateViewSessionGuard } from './templateViewSession';
 import { beginDataChange } from './liveRefresh';
 import { localizeApiResult } from './apiMessages';
+import { trackEvent } from './analytics';
 
 const readApiResponse = async response => localizeApiResult(await response.json(), response.status, i18n.t.bind(i18n));
 
@@ -459,6 +461,8 @@ export async function createRanking(rankingData) {  try {
        };
     }
     
+    // Tracked here so every publish screen is counted.
+    if (result.data?.id) trackEvent('ranking_publish', { entityType: 'ranking', entityId: result.data.id });
     return { data: result.data, error: null };
   } catch (error) {
     console.error("createRanking error:", error);

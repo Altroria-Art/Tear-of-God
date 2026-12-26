@@ -1,3 +1,4 @@
+// หน้าที่: จัดรูปแบบตัวเลขและเวลา
 // Shared display formatters — was previously copy-pasted into
 // TemplateCard.jsx / Discover.jsx (formatCount) and stuck unexported inside
 // HomeFeed.jsx (timeAgo, capped at "days ago").

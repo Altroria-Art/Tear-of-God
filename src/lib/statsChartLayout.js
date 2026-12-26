@@ -1,3 +1,4 @@
+// หน้าที่: ขนาดพิกเซลของกราฟส่งออก
 // Layout configurations for Community Average Popularity Statistics exports.
 // Fixed pixel dimensions matching target PNG resolutions for social sharing.
 export const STATS_FORMAT_LAYOUT = {

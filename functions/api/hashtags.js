@@ -1,3 +1,4 @@
+// หน้าที่: รายการแฮชแท็กพร้อมจำนวนการใช้ (/api/hashtags)
 // ==========================================
 // GET /api/hashtags?page=&limit=&sort=&q=
 // รวม hashtag ทั้งหมดจาก templates.hashtags (คอลัมน์ CSV) ด้วย recursive CTE เดียว

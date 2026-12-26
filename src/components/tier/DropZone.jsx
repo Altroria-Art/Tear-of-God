@@ -1,3 +1,4 @@
+// หน้าที่: พื้นที่รับการลากวาง
 import { useEffect, useRef, useState } from 'react';
 
 /** Shared native/touch drag feedback. Short taps and keyboard use the picker. */

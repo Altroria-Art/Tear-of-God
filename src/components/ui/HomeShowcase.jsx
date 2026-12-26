@@ -1,3 +1,4 @@
+// หน้าที่: กระดานตัวอย่างเคลื่อนไหว
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import TierLabel from '../tier/TierLabel';

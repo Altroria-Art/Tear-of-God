@@ -1,3 +1,4 @@
+// หน้าที่: แคชตัวเลขรวมของชุมชนรายหัวข้อ
 // Cache only public community aggregates, never viewer state. Per-template keys
 // let different feed pages reuse the same work. Five seconds bounds staleness.
 // Share only pending public reads, with the same origin/template isolation as

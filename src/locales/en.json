@@ -999,8 +999,7 @@
     "noAnalyticsTitle": "No activity data yet",
     "noAnalyticsDesc": "Charts will show up as people use the site",
     "funnel": {
-      "feed": "Opened feed",
-      "template": "Opened topic",
+      "visit": "Visited",
       "start": "Started ranking",
       "publish": "Published",
       "share": "Shared link"
@@ -1349,6 +1348,7 @@
     "badgeLocked": "You haven’t unlocked this badge yet.",
     "badgeInvalid": "This badge isn’t available. Pick another one.",
     "topicCooldown": "You’ve just ranked this topic. Wait before ranking it again.",
+    "storageFull": "Image storage is full, so new images cannot be uploaded right now",
     "previewUploads": "Uploads are turned off on the preview site.",
     "previewAccount": "Use a test account on the preview site.",
     "fileRequired": "Choose a file first.",

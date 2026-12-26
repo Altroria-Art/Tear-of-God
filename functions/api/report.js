@@ -1,3 +1,4 @@
+// หน้าที่: รายงานเนื้อหาไม่เหมาะสม (/api/report)
 import { INPUT_LIMITS, assertId, assertString, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
 
 // 📍 รายงาน template / โพสต์ (ranking) — ผู้ใช้แจ้งแอดมินว่าเนื้อหาไม่เหมาะสม

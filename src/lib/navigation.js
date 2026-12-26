@@ -1,3 +1,4 @@
+// หน้าที่: สร้างลิงก์ล็อกอินที่พากลับหน้าเดิม
 export function loginPath(next) {
   return `/login?next=${encodeURIComponent(next)}`;
 }

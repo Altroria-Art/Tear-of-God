@@ -1,3 +1,4 @@
+// หน้าที่: พรีวิวเวลาแชร์ลิงก์โพสต์อันดับ
 import { compactHashtags, fallbackDescription, serveAppWithMeta } from '../lib/page-meta.js';
 
 export async function onRequestGet(context) {

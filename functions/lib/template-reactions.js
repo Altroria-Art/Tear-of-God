@@ -1,3 +1,4 @@
+// หน้าที่: นับไลก์และดิสไลก์ของค่าเฉลี่ยชุมชน
 // Viewer vote comes only from the verified session, never a query-string ID.
 export async function fetchTemplateReactionCounts(db, templateId, userId) {
   const { results } = await db.prepare(`

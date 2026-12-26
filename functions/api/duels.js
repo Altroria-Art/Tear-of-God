@@ -1,3 +1,4 @@
+// หน้าที่: ดวลรสนิยม: ส่งผลและดูผล (/api/duels)
 import {
   INPUT_LIMITS,
   RequestError,

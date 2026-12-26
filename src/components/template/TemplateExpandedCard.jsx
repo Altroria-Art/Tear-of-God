@@ -1,3 +1,4 @@
+// หน้าที่: การ์ดหัวข้อแบบกางรายละเอียด
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, ListOrdered, Share2, Users } from 'lucide-react';

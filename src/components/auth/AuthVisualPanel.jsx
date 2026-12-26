@@ -1,3 +1,4 @@
+// หน้าที่: ภาพประกอบข้างฟอร์มล็อกอิน
 import { useTranslation } from 'react-i18next';
 import TierLabel from '../tier/TierLabel';
 import TearMascot from '../ui/TearMascot';

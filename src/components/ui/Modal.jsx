@@ -1,3 +1,4 @@
+// หน้าที่: กล่องป๊อปอัปกลาง
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseIcon } from './Icons';

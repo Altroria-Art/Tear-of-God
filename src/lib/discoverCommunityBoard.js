@@ -1,3 +1,4 @@
+// หน้าที่: จัดข้อมูลกระดานค่าเฉลี่ยสำหรับ Discover
 import { buildCommunityRows } from './communityComparison.js';
 
 export function buildDiscoverCommunityBoard(board) {

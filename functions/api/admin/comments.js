@@ -1,3 +1,4 @@
+// หน้าที่: แอดมินลบคอมเมนต์
 import { requireAdmin } from './_check.js';
 import { assertAllowedFields, assertBoolean } from '../../lib/request-guard.js';
 import { adminMutationRateLimitResponse, adminRequestErrorResponse, readAdminMutation } from './_request.js';

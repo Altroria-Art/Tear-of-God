@@ -1,3 +1,4 @@
+// หน้าที่: คำแนะนำใต้ช่องค้นหา
 import { formatHashtags } from '../../lib/hashtags';
 import React from 'react';
 import { Link } from 'react-router-dom';

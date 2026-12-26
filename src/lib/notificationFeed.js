@@ -1,3 +1,4 @@
+// หน้าที่: จังหวะการดึงแจ้งเตือน
 // An open bell refreshes every ten seconds; its closed badge every thirty.
 // Timer, focus, mutation, and cross-tab triggers are coordinated by liveRefresh.
 

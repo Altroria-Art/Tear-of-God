@@ -1,3 +1,4 @@
+// หน้าที่: ขนาดพิกเซลของการ์ดส่งออก
 // Every number here is a hard pixel value chosen for the export size, NOT a
 // Tailwind breakpoint. The card is rendered at its real pixel size (captured
 // as-is offscreen) and simply `scale()`d down for the on-screen preview, so

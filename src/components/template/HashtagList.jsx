@@ -1,3 +1,4 @@
+// หน้าที่: แฮชแท็กของหัวข้อแบบกดได้
 import { Link } from 'react-router-dom';
 import { parseHashtags } from '../../lib/hashtags';
 

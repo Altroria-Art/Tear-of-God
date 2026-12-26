@@ -1,3 +1,4 @@
+// หน้าที่: อ่านและเขียนข้อความแฮชแท็ก
 // Shared suggestions for the campus-focused Create and Rank editors.
 export const CAMPUS_HASHTAG_SUGGESTIONS = ['#มพ', '#ชีวิตมหาลัย', '#คณะ', '#หอพัก', '#ของกินมพ', '#รีวิววิชา'];
 

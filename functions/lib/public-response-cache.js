@@ -1,3 +1,4 @@
+// หน้าที่: แคชคำตอบสาธารณะที่ทุกคนเห็นเหมือนกัน
 // Only call with a loader that cannot read viewer-specific data. Cookies and
 // authorization headers must never be copied onto these internal cache keys.
 const pendingByDatabase = new WeakMap();

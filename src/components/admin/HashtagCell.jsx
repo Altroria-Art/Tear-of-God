@@ -1,3 +1,4 @@
+// หน้าที่: แสดงแฮชแท็กในตารางแอดมิน
 // A3: compact hashtag display for admin tables (non-link pills + '—' when empty).
 // Stored as CSV ('#a,#b'); never render the raw CSV string.
 export default function HashtagCell({ hashtags }) {

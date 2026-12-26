@@ -1,3 +1,4 @@
+// หน้าที่: โครงหน้าและเมนูของหลังบ้าน
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { NavLink, Navigate, Outlet } from 'react-router-dom';
 import { LayoutDashboard, Users, ListOrdered, LayoutTemplate, Flag } from 'lucide-react';

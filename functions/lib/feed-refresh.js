@@ -1,3 +1,4 @@
+// หน้าที่: จัดให้โพสต์ที่ยังไม่เห็นขึ้นก่อนเมื่อรีเฟรช
 // Keep the seed's relative order while exhausting unseen candidates first.
 // When any unseen posts remain, return ONLY those — a refresh must not pad a
 // page with already-seen posts (that shows old cards again and makes a short

@@ -43,19 +43,20 @@ await loading;
 assert.deepEqual(Array.from(posts, post => post.id), ['a', 'b'], 'late old-profile result must be discarded');
 
 const discover = await readFile(new URL('../../src/pages/Discover.jsx', import.meta.url), 'utf8');
-const loadStart = discover.indexOf('    async function loadResults()');
-const loadEnd = discover.indexOf('\n    loadResults().catch(', loadStart);
+const loadStart = discover.indexOf('    async function loadTemplates()');
+const loadEnd = discover.indexOf('    loadTemplates().catch(', loadStart);
 assert(loadStart >= 0 && loadEnd > loadStart);
 let params = new URLSearchParams('view=saved&page=2&q=hello');
 const discoverContext = vm.createContext({
-  saved: true, currentUser: { id: 'user' }, browsingResults: true, q: 'hello', page: 2,
+  saved: true, currentUser: { id: 'user' }, q: 'hello', page: 2, sort: 'popular', PAGE_SIZE: 3,
   controller: { signal: { aborted: false } },
-  URLSearchParams, setIsLoading() {}, setLoadError() {}, setTotal() {},
+  URLSearchParams, setIsLoading() {}, setLoadError() {}, setTotal() {}, addSavedIds() {},
   setTemplates() { throw Error('must redirect before rendering an invalid page'); },
-  fetchTemplates: async () => ({ data: [], total: 12 }),
+  hydrateBoards: async topics => topics,
+  fetchTemplates: async () => ({ data: [], total: 3 }),
   setParams: (update, options) => { assert.equal(options.replace, true); params = update(params); },
 });
-vm.runInContext(discover.slice(loadStart, loadEnd) + '\nthis.run = loadResults;', discoverContext);
+vm.runInContext(discover.slice(loadStart, loadEnd) + '\nthis.run = loadTemplates;', discoverContext);
 await discoverContext.run();
 assert.equal(params.get('page'), null);
 assert.equal(params.get('view'), 'saved');

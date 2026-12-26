@@ -1,3 +1,4 @@
+// หน้าที่: สีและการจัดแถว tier
 // Tier labels are no longer fixed to S/A/B/C/D — templates can define custom
 // tier names (including Thai text). Color must therefore come from the
 // tier's own `color` field, never be looked up by its display label.

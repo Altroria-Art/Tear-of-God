@@ -1,3 +1,4 @@
+// หน้าที่: กระดิ่งและรายการแจ้งเตือน
 import TearMascot from '../ui/TearMascot';
 import { useEffect, useRef, useState } from 'react';
 import { BarChart3, Bell, CheckCheck, Heart, LayoutTemplate, MessageCircle, Swords, Trash2, TrendingUp, UserPlus } from 'lucide-react';

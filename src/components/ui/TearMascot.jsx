@@ -1,3 +1,4 @@
+// หน้าที่: ตัวมาสคอต
 // Original vector sticker. Instructions and meaning always live in adjacent text.
 export default function TearMascot({ pose = 'welcome', className = '' }) {
   const quiet = pose === 'quiet';

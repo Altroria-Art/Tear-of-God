@@ -1,3 +1,4 @@
+// หน้าที่: คิดเปอร์เซ็นต์รสนิยมตรงกัน (มีคู่อยู่ที่ functions/lib/similarity.js)
 /**
  * Taste Similarity Calculation Service for Tear-of-God (Frontend & Shared)
  *

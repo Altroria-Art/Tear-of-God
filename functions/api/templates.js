@@ -1,3 +1,4 @@
+// หน้าที่: หัวข้อ: รายการ รายละเอียด ค่าเฉลี่ย และนับการเข้าชม (/api/templates)
 import { assertId, consumeMemoryRateLimit, internalErrorResponse, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
 import { checkTemplateCooldown } from '../lib/cooldown.js';
 import { publicResponseCache } from '../lib/public-response-cache.js';

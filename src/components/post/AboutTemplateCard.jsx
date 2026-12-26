@@ -1,3 +1,4 @@
+// หน้าที่: การ์ดข้อมูลหัวข้อในหน้าโพสต์
 import { Link, useNavigate } from 'react-router-dom'
 import { EyeIcon, TemplateIcon } from '../ui/Icons'
 import { useTranslation } from 'react-i18next'

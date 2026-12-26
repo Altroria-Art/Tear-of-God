@@ -1,3 +1,4 @@
+// หน้าที่: โพสต์อันดับ: ดึงฟีด สร้าง และลบ (/api/rankings)
 import { prioritizeUnseen } from '../lib/feed-refresh.js';
 import { feedCommunityStats } from '../lib/community-cache.js';
 import { homeFeed } from '../lib/home-feed.js';

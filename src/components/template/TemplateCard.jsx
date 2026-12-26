@@ -1,3 +1,4 @@
+// หน้าที่: การ์ดหัวข้อพร้อมตัวอย่าง
 import BookmarkButton from './BookmarkButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ListOrdered, Share2 } from 'lucide-react';

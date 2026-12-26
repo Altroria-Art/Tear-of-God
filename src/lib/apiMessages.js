@@ -1,3 +1,4 @@
+// หน้าที่: แปลง error จากเซิร์ฟเวอร์เป็นข้อความที่คนอ่านเข้าใจ
 // Translate server errors at the UI boundary. Keep server codes, status and data intact.
 // Backend diagnostics stay in the backend; people see a short, useful message.
 export function apiErrorMessage(error, { code, status, t }) {
@@ -23,6 +24,7 @@ export function apiErrorMessage(error, { code, status, t }) {
     [/Template cooldown|cooldown is active/i, 'topicCooldown'],
     [/Uploads are disabled in Preview/i, 'previewUploads'],
     [/Google sign-in is disabled in Preview|synthetic test accounts only/i, 'previewAccount'],
+    [/Image storage is full/i, 'storageFull'],
     [/No file provided/i, 'fileRequired'],
     [/5MB|ไฟล์ใหญ่เกินไป/i, 'imageSize'],
     [/ชนิดไฟล์ไม่ถูกต้อง|เนื้อหาไฟล์ไม่ตรง|Invalid avatar URL/i, 'imageType'],

@@ -1,3 +1,4 @@
+// หน้าที่: หน้ารายการหัวข้อยอดนิยม
 import BackButton from '../components/ui/BackButton';
 import TierLoader from '../components/ui/TierLoader';
 import { useState, useEffect } from 'react';

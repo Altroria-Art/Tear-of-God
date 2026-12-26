@@ -1,3 +1,4 @@
+// หน้าที่: แอดมินจัดการรายงาน
 import { formatHashtags } from '../../lib/hashtags';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';

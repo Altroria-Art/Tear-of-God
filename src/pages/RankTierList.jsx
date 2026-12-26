@@ -1,3 +1,4 @@
+// หน้าที่: หน้าจัดอันดับจากหัวข้อที่มีอยู่
 import BackButton from '../components/ui/BackButton';
 import { ArrowLeft as BackArrow } from 'lucide-react';
 import TierLoader from '../components/ui/TierLoader';
@@ -18,7 +19,6 @@ import { markLastPublished } from '../lib/lastPublished';
 import useDragAutoScroll from '../lib/useDragAutoScroll';
 import TierLabel from '../components/tier/TierLabel';
 import { useTranslation } from 'react-i18next';
-import { trackEvent } from '../lib/analytics';
 import { formatRemainingCooldown } from '../lib/format';
 import useCooldown from '../lib/useCooldown';
 
@@ -339,7 +339,6 @@ const RankTierList = () => {
       }
     } else {
       const data = res.data;
-      if (data?.id) trackEvent('ranking_publish', { entityType: 'ranking', entityId: data.id });
       // 📍 จำโพสต์ที่เพิ่ง publish ไว้ ให้ Home Feed ดันขึ้นการ์ดแรก (transient — รีหน้าแล้วหาย)
       setLoadedKey(null);
       try { localStorage.removeItem(draftKey); localStorage.removeItem(guestDraftKey); } catch { /* Storage may be disabled. */ }

@@ -1,3 +1,4 @@
+// หน้าที่: แอดมินจัดการโพสต์อันดับ
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Trash2, ThumbsUp, ThumbsDown, MessageSquare, ExternalLink, Eye } from 'lucide-react';

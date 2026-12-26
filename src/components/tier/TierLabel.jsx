@@ -1,3 +1,4 @@
+// หน้าที่: ป้าย tier (ใช้ตัวนี้ทุกที่ สีมาจากข้อมูล)
 
 import { resolveTierColor, TIER_LABEL_INK } from '../../lib/tiers'
 

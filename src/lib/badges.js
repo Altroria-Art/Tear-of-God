@@ -1,3 +1,4 @@
+// หน้าที่: รายการป้ายและเงื่อนไข (ต้องตรงกับ functions/lib/badges.js)
 // A4 & Task 5: badge catalog — thresholds ตรงกับ functions/lib/badges.js และ users.js เป๊ะ:
 // first_rank: rankingCount>=1 / ranker_10: >=10 / ranking_veteran: >=50 /
 // template_creator: templateCount>=1 / template_builder: >=5 /

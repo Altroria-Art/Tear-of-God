@@ -1,3 +1,4 @@
+// หน้าที่: แยกชื่อของที่พิมพ์เข้ามาและกันชื่อซ้ำ
 // Match the publish API's exact, trimmed identity. Prefixes, spelling,
 // accents and word order must never be used to decide whether names repeat.
 export function findDuplicateNames(names) {

@@ -1,3 +1,4 @@
+// หน้าที่: ติดตามแฮชแท็กและหัวข้อ (/api/topic-follows)
 import {
   assertEnum,
   assertId,

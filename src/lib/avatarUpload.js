@@ -1,3 +1,4 @@
+// หน้าที่: ย่อรูปโปรไฟล์ก่อนอัปโหลด
 const MAX_AVATAR_SIDE = 512;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 

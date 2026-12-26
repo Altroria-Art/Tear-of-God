@@ -1,3 +1,4 @@
+// หน้าที่: เทียบอันดับของเรากับค่าเฉลี่ยชุมชน
 // Community tiers are assigned by the backend before averages are rounded for display.
 // Compare with those exact rows; re-rounding avg can move an item at a tier boundary.
 export function buildCommunityRows(template) {

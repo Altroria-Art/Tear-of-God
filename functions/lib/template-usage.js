@@ -1,3 +1,4 @@
+// หน้าที่: SQL นับจำนวนคนใช้หัวข้อ
 // Callers supply fixed SQL aliases, never user input. The flag is enabled only
 // after migration 0029; legacy installations retain their exact COUNT fallback.
 export function templateUsageSql(env, alias = 't') {

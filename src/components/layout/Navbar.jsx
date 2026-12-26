@@ -1,3 +1,4 @@
+// หน้าที่: แถบบนและช่องค้นหา
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, User, LogOut, Sun, Moon, Languages, Menu, X, Crown, Plus, Bookmark } from 'lucide-react';

@@ -1,3 +1,4 @@
+// หน้าที่: ตารางเส้นทางของทุกหน้าและตัวครอบข้อมูลส่วนกลาง
 import { Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { lazy } from 'react';

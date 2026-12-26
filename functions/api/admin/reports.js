@@ -1,3 +1,4 @@
+// หน้าที่: แอดมินจัดการรายงาน
 // Admin reports: retained snapshots, decisions, and atomic content deletion.
 // ทุก action เริ่มด้วย requireAdmin(env, user_id) — ตรวจสิทธิ์จาก DB ก่อนจึงทำงาน
 // (ดู functions/api/admin/_check.js)

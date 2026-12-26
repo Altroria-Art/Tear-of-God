@@ -1,3 +1,4 @@
+// หน้าที่: ล็อกอินด้วย Google
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";

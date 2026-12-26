@@ -1,3 +1,4 @@
+// หน้าที่: บันทึกและยกเลิกบันทึกหัวข้อ (/api/bookmarks)
 import { assertId, consumeMemoryRateLimit, isPlainObject, rateLimitResponse, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
 
 export async function onRequestPost({ request, env, data: auth }) {

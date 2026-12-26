@@ -1,3 +1,4 @@
+// หน้าที่: สร้างไฟล์ Excel วิเคราะห์ผลของชุมชน
 // 📍 Logic สำหรับจัดเตรียมข้อมูลและการ export Excel ในหน้า Community Participants
 // เพิ่ม metadata (Template, Participant, Faculty, Major, Academic Year) ด้านบนก่อนเริ่มตาราง
 // และจัดทำ filename ให้สื่อความหมายพร้อม sanitize อักขระต้องห้าม

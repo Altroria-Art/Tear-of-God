@@ -1,3 +1,4 @@
+// หน้าที่: การ์ดกระดานค่าเฉลี่ยในหน้า Discover
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Copy, MessageCircle, Share2, Users } from 'lucide-react';

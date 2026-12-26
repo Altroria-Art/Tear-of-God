@@ -1,3 +1,4 @@
+// หน้าที่: คิดค่าเฉลี่ยชุมชนจากคะแนนที่ล็อกไว้
 // Scores are frozen at publish time. Both detail and Discover assign tiers
 // before rounding the displayed average, using one current contribution per user.
 export function buildCommunityAverage(tiers, histogram, updatedAt, period = null) {

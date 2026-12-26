@@ -1,3 +1,4 @@
+// หน้าที่: เลือกและเรียงโพสต์ของฟีดหน้าแรก
 // Home reads bounded candidate windows and cached public preview cards. Full
 // placements/community statistics belong to the detail APIs, never this path.
 import { digest } from './session.js';

@@ -1,3 +1,4 @@
+// หน้าที่: เงื่อนไขปลดล็อกป้าย (ต้องตรงกับ src/lib/badges.js)
 // Shared badge helper for serverless functions (Cloudflare Workers runtime)
 // Thresholds match src/lib/badges.js BADGE_CATALOG and historical functions/api/users.js exactly:
 // first_rank: rankingCount>=1 / ranker_10: >=10 / ranking_veteran: >=50 /

@@ -1,3 +1,4 @@
+// หน้าที่: อ่าน ทำเครื่องหมาย และลบแจ้งเตือน (/api/notifications)
 import { assertId, assertString, isPlainObject, readJsonBody, requestErrorResponse } from '../lib/request-guard.js';
 
 const jsonResponse = (data, status = 200) => new Response(JSON.stringify(data), {

@@ -1,3 +1,4 @@
+// หน้าที่: หน้าค่าเฉลี่ยชุมชนของหัวข้อ
 import BackButton from '../components/ui/BackButton';
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'

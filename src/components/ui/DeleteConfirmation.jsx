@@ -1,3 +1,4 @@
+// หน้าที่: กล่องยืนยันการลบ
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Modal from './Modal';

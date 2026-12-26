@@ -1,3 +1,4 @@
+// หน้าที่: แดชบอร์ดแอดมิน
 import { formatHashtags } from '../../lib/hashtags';
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -261,7 +262,7 @@ export default function Dashboard() {
                           <div className="h-2.5 overflow-hidden rounded-full border border-line-soft bg-surface-glass">
                             <div
                               className="h-full rounded-full bg-brand transition-[width] duration-500"
-                              style={{ width: `${stage.from_feed}%` }}
+                              style={{ width: `${stage.from_visit}%` }}
                             />
                           </div>
                         </div>

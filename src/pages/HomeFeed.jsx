@@ -1,3 +1,4 @@
+// หน้าที่: หน้าแรก: ฟีด Trending, For You และ Following
 import TearMascot from '../components/ui/TearMascot';
 import TierLoader from '../components/ui/TierLoader';
 import HomeShowcase from '../components/ui/HomeShowcase';

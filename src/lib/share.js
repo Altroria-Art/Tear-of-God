@@ -1,3 +1,4 @@
+// หน้าที่: คัดลอกและสร้างลิงก์แชร์
 export async function copyToClipboard(text) {
   if (navigator.clipboard?.writeText) {
     try {

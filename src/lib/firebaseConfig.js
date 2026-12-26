@@ -1,3 +1,4 @@
+// หน้าที่: ค่าตั้ง Firebase (เป็นค่าสาธารณะ)
 // Public project configuration shared with server-side Firebase token verification.
 export const firebaseConfig = {
   apiKey: 'AIzaSyCtH2k5FZlxanMt0psIGqobL_0jGTfe9-4',

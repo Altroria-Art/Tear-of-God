@@ -1,3 +1,4 @@
+// หน้าที่: หน้าค้นหาหัวข้อ
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, X, ChevronDown, CircleHelp, Flame, Clock, Eye } from 'lucide-react';
@@ -101,6 +102,17 @@ export default function Discover() {
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;
+      // เลขหน้าเกินจำนวนจริง (ลิงก์เก่า หรือรายการลดลง) → กลับหน้าสุดท้าย ไม่โชว์หน้าว่าง
+      const lastPage = Math.max(1, Math.ceil((totalCount || 0) / PAGE_SIZE));
+      if (!error && page > lastPage) {
+        setParams((current) => {
+          const next = new URLSearchParams(current);
+          if (lastPage === 1) next.delete('page');
+          else next.set('page', String(lastPage));
+          return next;
+        }, { replace: true });
+        return;
+      }
       if (error) {
         setLoadError(error);
         setTemplates([]);
@@ -121,7 +133,7 @@ export default function Discover() {
       }
     });
     return () => controller.abort();
-  }, [page, sort, q, saved, currentUser?.id, retry, addSavedIds]);
+  }, [page, sort, q, saved, currentUser?.id, retry, addSavedIds, setParams]);
 
   useEffect(() => {
     const update = (event) => {

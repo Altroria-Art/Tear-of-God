@@ -1,3 +1,11 @@
+-- โครงสร้างฐานข้อมูลของ Tear of God (Cloudflare D1 / SQLite)
+-- ใช้สร้างฐานใหม่: npm run db:schema  ส่วนฐานที่มีข้อมูลแล้วให้ใช้ migrations-active/
+-- คำอธิบายรายตารางดูใน CODE_MAP.md
+
+-- ============================================================
+-- บัญชีผู้ใช้และการติดตาม
+-- ============================================================
+-- ผู้ใช้หนึ่งคน (role = user หรือ admin)
 CREATE TABLE IF NOT EXISTS profiles (
   id TEXT PRIMARY KEY,
   username TEXT,
@@ -15,6 +23,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- ใครติดตามใคร
 CREATE TABLE IF NOT EXISTS follows (
   follower_id TEXT,
   following_id TEXT,
@@ -40,6 +49,10 @@ CREATE INDEX IF NOT EXISTS idx_topic_follows_user_created
 CREATE INDEX IF NOT EXISTS idx_topic_follows_topic
   ON topic_follows(topic_type, topic_key, created_at DESC);
 
+-- ============================================================
+-- โพสต์จัดอันดับ และของที่ถูกจัด
+-- ============================================================
+-- โพสต์จัดอันดับหนึ่งครั้งของผู้ใช้หนึ่งคน
 CREATE TABLE IF NOT EXISTS rankings (
   id TEXT PRIMARY KEY,
   title TEXT,
@@ -56,6 +69,7 @@ CREATE TABLE IF NOT EXISTS rankings (
   FOREIGN KEY (template_id) REFERENCES templates(id) ON DELETE CASCADE
 );
 
+-- ของที่นำมาจัด ใช้ร่วมกันทั้งหัวข้อและโพสต์
 CREATE TABLE IF NOT EXISTS items (
   id TEXT PRIMARY KEY,
   name TEXT,
@@ -63,6 +77,7 @@ CREATE TABLE IF NOT EXISTS items (
 );
 CREATE INDEX IF NOT EXISTS idx_items_name ON items(name);
 
+-- ของชิ้นนี้อยู่ tier ไหน ลำดับที่เท่าไร ในโพสต์ไหน
 CREATE TABLE IF NOT EXISTS ranking_items (
   id TEXT PRIMARY KEY,
   ranking_id TEXT,
@@ -72,6 +87,10 @@ CREATE TABLE IF NOT EXISTS ranking_items (
   FOREIGN KEY (ranking_id) REFERENCES rankings(id) ON DELETE CASCADE
 );
 
+-- ============================================================
+-- โหวต คอมเมนต์ และแจ้งเตือน
+-- ============================================================
+-- ไลก์หรือดิสไลก์โพสต์ คนละหนึ่งเสียง
 CREATE TABLE IF NOT EXISTS votes (
   id TEXT PRIMARY KEY,
   ranking_id TEXT,
@@ -83,6 +102,7 @@ CREATE TABLE IF NOT EXISTS votes (
   FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE
 );
 
+-- คอมเมนต์ของโพสต์ (parent_id = ตอบกลับ)
 CREATE TABLE IF NOT EXISTS comments (
   id TEXT PRIMARY KEY,
   ranking_id TEXT,
@@ -95,6 +115,7 @@ CREATE TABLE IF NOT EXISTS comments (
   FOREIGN KEY (parent_id) REFERENCES comments(id) ON DELETE CASCADE
 );
 
+-- แจ้งเตือนในกระดิ่ง
 CREATE TABLE IF NOT EXISTS notifications (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
@@ -132,6 +153,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_following_rank_unique
 CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_trending_unique
   ON notifications(ranking_id) WHERE type = 'trending';
 
+-- ============================================================
+-- หัวข้อ (template)
+-- ============================================================
+-- หัวข้อหนึ่งหัวข้อ ชื่อ tier และสีเก็บเป็น JSON ในคอลัมน์ tiers
 CREATE TABLE IF NOT EXISTS templates (
   id TEXT PRIMARY KEY,
   creator_id TEXT,
@@ -145,6 +170,7 @@ CREATE TABLE IF NOT EXISTS templates (
   FOREIGN KEY (creator_id) REFERENCES profiles(id) ON DELETE SET NULL
 );
 
+-- ใครเคยเปิดหัวข้อไหน (คนละหนึ่งครั้ง)
 CREATE TABLE IF NOT EXISTS template_views (
   template_id TEXT NOT NULL,
   user_id TEXT NOT NULL,
@@ -152,6 +178,7 @@ CREATE TABLE IF NOT EXISTS template_views (
   PRIMARY KEY (template_id, user_id)
 );
 
+-- ของที่อยู่ในหัวข้อ
 CREATE TABLE IF NOT EXISTS template_items (
   id TEXT PRIMARY KEY,
   template_id TEXT,
@@ -161,6 +188,9 @@ CREATE TABLE IF NOT EXISTS template_items (
   FOREIGN KEY (template_id) REFERENCES templates(id) ON DELETE CASCADE
 );
 
+-- ============================================================
+-- คะแนนสำหรับค่าเฉลี่ยชุมชน
+-- ============================================================
 -- สถิติความนิยมราย item ต่อ ranking: บันทึกคะแนนตอนสร้าง ranking (freeze ณ เวลานั้น)
 -- เพื่อให้ย้อนหลังตามช่วงเวลาได้ถูกต้อง แม้ template จะเปลี่ยนจำนวน tier ในภายหลัง
 CREATE TABLE IF NOT EXISTS ranking_item_scores (
@@ -182,6 +212,7 @@ CREATE INDEX IF NOT EXISTS idx_votes_ranking_created ON votes(ranking_id, create
 CREATE INDEX IF NOT EXISTS idx_comments_ranking_created ON comments(ranking_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_templates_creator_id ON templates(creator_id);
 
+-- อันดับที่ปักหมุดบนโปรไฟล์ (สูงสุด 3)
 -- ผู้ใช้เลือก Tier List ที่สะท้อนรสนิยมของตัวเองไว้บนโปรไฟล์ได้สูงสุด 3 รายการ
 -- position ใช้สำหรับเรียงลำดับการแสดงผล (ไม่บังคับให้แต่ละรายการมี position ไม่ซ้ำกัน
 -- เพื่อให้การกด pin พร้อมกันสองแท็บยังปลอดภัยและไม่ทำให้ transaction ล้ม)
@@ -197,6 +228,9 @@ CREATE TABLE IF NOT EXISTS profile_pins (
 CREATE INDEX IF NOT EXISTS idx_profile_pins_user_position
   ON profile_pins(user_id, position ASC, created_at DESC);
 
+-- ============================================================
+-- โต้ตอบกับค่าเฉลี่ยชุมชน
+-- ============================================================
 -- like/dislike/comment เป็นของ "Community Average" ของ template — ไม่ใช่ ranking เดียว
 -- เพราะตาราง Community Average เป็นข้อมูลรวมของเทมเพลต จึงผูกกับ template_id โดยตรง
 CREATE TABLE IF NOT EXISTS template_reactions (
@@ -210,6 +244,7 @@ CREATE TABLE IF NOT EXISTS template_reactions (
   FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE
 );
 
+-- คอมเมนต์ของค่าเฉลี่ยชุมชน
 CREATE TABLE IF NOT EXISTS template_comments (
   id TEXT PRIMARY KEY,
   template_id TEXT NOT NULL,
@@ -225,6 +260,9 @@ CREATE TABLE IF NOT EXISTS template_comments (
 CREATE INDEX IF NOT EXISTS idx_ris_template_time ON ranking_item_scores(template_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_template_comments_template ON template_comments(template_id, created_at);
 
+-- ============================================================
+-- รายงานเนื้อหา
+-- ============================================================
 -- Reports retain original text and decisions after content deletion.
 -- status: pending (รอดำเนินการ) | resolved (จัดการแล้ว) | dismissed (ปัดตกไม่ผิด)
 CREATE TABLE IF NOT EXISTS reports (
@@ -275,6 +313,10 @@ CREATE INDEX IF NOT EXISTS idx_templates_created ON templates(created_at DESC, i
 CREATE INDEX IF NOT EXISTS idx_template_items_tpl_position ON template_items(template_id, position);
 
 
+-- ============================================================
+-- การล็อกอิน
+-- ============================================================
+-- session ที่ยังใช้ได้ เก็บเฉพาะ hash ของ token
 -- Additive migration. Existing accounts and password hashes are preserved.
 CREATE TABLE IF NOT EXISTS auth_sessions (
   token_hash TEXT PRIMARY KEY,
@@ -283,12 +325,14 @@ CREATE TABLE IF NOT EXISTS auth_sessions (
 );
 CREATE INDEX IF NOT EXISTS idx_auth_sessions_expiry ON auth_sessions(expires_at);
 CREATE INDEX IF NOT EXISTS idx_auth_sessions_user ON auth_sessions(user_id);
+-- นับจำนวนครั้งที่ลองล็อกอิน เพื่อจำกัดความถี่
 CREATE TABLE IF NOT EXISTS auth_attempts (
   key TEXT PRIMARY KEY,
   attempts INTEGER NOT NULL,
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_auth_attempts_expiry ON auth_attempts(expires_at);
+-- บัญชีนี้ผูกกับบัญชี Google ไหน
 CREATE TABLE IF NOT EXISTS auth_identities (
   provider TEXT NOT NULL,
   subject TEXT NOT NULL,
@@ -296,6 +340,7 @@ CREATE TABLE IF NOT EXISTS auth_identities (
   PRIMARY KEY(provider, subject)
 );
 
+-- หัวข้อที่ผู้ใช้บันทึกไว้
 CREATE TABLE IF NOT EXISTS template_bookmarks (
   user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   template_id TEXT NOT NULL REFERENCES templates(id) ON DELETE CASCADE,
@@ -304,6 +349,9 @@ CREATE TABLE IF NOT EXISTS template_bookmarks (
 );
 CREATE INDEX IF NOT EXISTS idx_template_bookmarks_template_id ON template_bookmarks(template_id);
 
+-- ============================================================
+-- สถิติการใช้งาน
+-- ============================================================
 -- First-party product analytics. Store only the event taxonomy and anonymous
 -- session/entity identifiers needed for funnel analysis; no IP, user agent,
 -- free-form text, or form values are persisted.
@@ -329,6 +377,9 @@ CREATE INDEX IF NOT EXISTS idx_analytics_user_created_nonnull
   ON analytics_events(user_id, created_at DESC) WHERE user_id IS NOT NULL;
 
 
+-- ============================================================
+-- รีเซ็ตรหัสผ่าน
+-- ============================================================
 -- Password Resets
 CREATE TABLE IF NOT EXISTS password_resets (
   id TEXT PRIMARY KEY,
@@ -341,6 +392,10 @@ CREATE TABLE IF NOT EXISTS password_resets (
 CREATE INDEX IF NOT EXISTS idx_password_resets_token_hash ON password_resets(token_hash);
 CREATE INDEX IF NOT EXISTS idx_password_resets_user_id ON password_resets(user_id);
 
+-- ============================================================
+-- ดวลรสนิยม และช่วงพักของหัวข้อ
+-- ============================================================
+-- ผลเทียบรสนิยมของผู้ท้ากับเจ้าของหัวข้อ
 -- Duels: 1-to-1 taste comparison between challenger and template owner, and vs community average
 CREATE TABLE IF NOT EXISTS duels (
   id TEXT PRIMARY KEY,
@@ -363,6 +418,7 @@ CREATE INDEX IF NOT EXISTS idx_duels_challenger ON duels(challenger_id, created_
 CREATE INDEX IF NOT EXISTS idx_duels_owner ON duels(owner_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_duels_template ON duels(template_id, created_at DESC);
 
+-- คนละหนึ่งเสียงต่อหัวข้อ และพัก 7 วันก่อนจัดใหม่
 -- Template User Contributions: 7-day cooldown tracking and 1-user-1-vote anti-pumping for Community Average
 CREATE TABLE IF NOT EXISTS template_user_contributions (
   template_id TEXT NOT NULL,
@@ -379,7 +435,18 @@ CREATE INDEX IF NOT EXISTS idx_tuc_template_current
   ON template_user_contributions(template_id, current_ranking_id);
 CREATE INDEX IF NOT EXISTS idx_tuc_user_cooldown
   ON template_user_contributions(user_id, cooldown_until);
+-- กันคำขอพร้อมกันเลื่อนเวลาพักระหว่างที่ยังพักอยู่ (เหมือน migration 0021)
+CREATE TRIGGER IF NOT EXISTS trg_template_user_contributions_cooldown_update
+BEFORE UPDATE OF cooldown_until, last_contributed_at ON template_user_contributions
+FOR EACH ROW
+WHEN OLD.cooldown_until > CURRENT_TIMESTAMP
+BEGIN
+  SELECT RAISE(ABORT, 'TEMPLATE_COOLDOWN_ACTIVE');
+END;
 
+-- ============================================================
+-- VIEW: แยกแฮชแท็กออกเป็นแถว
+-- ============================================================
 -- Canonical hashtag rows derived from CSV. DISTINCT avoids duplicate tag counts.
 CREATE VIEW IF NOT EXISTS ranking_hashtags AS
 SELECT DISTINCT r.id AS ranking_id, r.user_id,
@@ -392,6 +459,9 @@ SELECT DISTINCT t.id AS template_id, t.creator_id,
 FROM templates t, json_each('[' || replace(json_quote(COALESCE(t.hashtags, '')), ',', '","') || ']') tag
 WHERE trim(ltrim(trim(tag.value), '#')) <> '';
 
+-- ============================================================
+-- ประวัติการตัดสินรายงาน และ TRIGGER เก็บหลักฐานก่อนเนื้อหาถูกลบ
+-- ============================================================
 -- Report snapshots and permanent moderation history.
 CREATE TABLE IF NOT EXISTS report_actions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -462,6 +532,9 @@ BEGIN
   WHERE template_comment_id = OLD.id AND target_kind = 'template_comment';
 END;
 
+-- ============================================================
+-- ตัวนับจำนวนคนใช้หัวข้อ (อัปเดตเองด้วย TRIGGER)
+-- ============================================================
 -- Exact template usage counters (migration 0029).
 -- Independent of the legacy templates.use_count mirror and its app writers.
 -- Apply before enabling TEMPLATE_USAGE_COUNTERS=true; older code stays valid.
@@ -499,3 +572,14 @@ BEGIN
   SELECT id, 1 FROM templates WHERE id = NEW.template_id
   ON CONFLICT(template_id) DO UPDATE SET ranking_count = ranking_count + 1;
 END;
+
+-- ============================================================
+-- โควต้า R2
+-- ============================================================
+-- R2 upload total; see migrations-active/0030_storage_usage.sql
+CREATE TABLE IF NOT EXISTS storage_usage (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  bytes INTEGER NOT NULL DEFAULT 0 CHECK (bytes >= 0)
+);
+
+INSERT OR IGNORE INTO storage_usage (id, bytes) VALUES (1, 0);
