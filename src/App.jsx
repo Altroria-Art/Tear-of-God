@@ -14,15 +14,11 @@ import MobileBottomNav from './components/layout/MobileBottomNav';
 import SkipLink from './components/layout/SkipLink';
 import AnalyticsTracker from './components/analytics/AnalyticsTracker';
 import RequireAuth from './components/auth/RequireAuth';
-import { preloadableImport } from './lib/utils/preloadableImport';
+import HomeFeed from './pages/HomeFeed';
 
 // 📍 Lazy-load ตามหน้า (code-splitting) — แยก bundle ใหญ่ (หน้าแรกที่ใช้บ่อยโหลดก่อน,
 // หน้าที่ไม่ใช่หน้าแรกค่อยโหลดเมื่อเข้า) ลดขนาด initial JS (ดู bundle warning จาก build)
-const homeModule = preloadableImport(() => import('./pages/HomeFeed'));
-const HomeFeed = lazy(homeModule.load);
-// Fetch Home's code while /api/auth is pending, without mounting the feed or
-// requesting guest data before the viewer's identity is known.
-if (typeof window !== 'undefined' && window.location.pathname === '/') homeModule.preload();
+// HomeFeed ไม่ lazy: ถ้า Suspense โชว์ตัวโหลดคั่น React จะหน่วงหน้าแรกอีก 300ms
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Discover = lazy(() => import('./pages/Discover'));

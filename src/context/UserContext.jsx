@@ -23,7 +23,10 @@ export function UserProvider({ children }) {
     const revision = ++sessionRevision.current;
     try {
 
-      const response = await fetch('/api/auth', { credentials: 'same-origin', cache: 'no-store' });
+      // index.html เริ่มถามไว้แล้วตั้งแต่ก่อนโหลดโค้ด ใช้ได้ครั้งเดียว ครั้งถัดไปถามใหม่
+      const early = window.__togSession;
+      window.__togSession = undefined;
+      const response = await (early ?? fetch('/api/auth', { credentials: 'same-origin', cache: 'no-store' }));
       if (!response.ok) throw new Error('Session unavailable');
       const result = await response.json();
       if (revision !== sessionRevision.current) return;
