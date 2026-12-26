@@ -48,6 +48,7 @@ export function apiErrorMessage(error, { code, status, t }) {
     [/too large/i, 'requestLarge'],
     [/Service temporarily unavailable|เกิดข้อผิดพลาดฐานข้อมูล/i, 'unavailable'],
   ];
+  if (code === 'DAILY_SEARCH_LIMIT') return t('apiMessages.dailySearchLimit');
   if (code === 'RATE_LIMITED' || status === 429) return t('apiMessages.tooFast');
   if (code === 'BADGE_NOT_UNLOCKED') return t('apiMessages.badgeLocked');
   if (code === 'INVALID_BADGE') return t('apiMessages.badgeInvalid');

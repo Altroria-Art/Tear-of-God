@@ -27,7 +27,7 @@ export async function onRequestGet(context) {
   keyUrl.searchParams.sort();
   try {
     const response = await publicResponseCache(context, new Request(keyUrl), suggest ? 60 : 10,
-      () => queryTemplates({ ...context, data: { ...context.data, user: null } }), { heavy: !suggest });
+      env => queryTemplates({ ...context, env, data: { ...context.data, user: null } }), { heavy: !suggest, budget: true });
     const viewerId = context.data?.user?.id;
     if (!response.ok || suggest || !viewerId) return response;
     const payload = await response.json();

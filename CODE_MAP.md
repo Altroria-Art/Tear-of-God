@@ -33,6 +33,7 @@
 | แจ้งเตือน | `components/layout/NotificationMenu.jsx` | `api/notifications.js`, `lib/notifications.js` |
 | หลังบ้าน (แอดมิน) | `pages/admin/`, `components/admin/` | `api/admin/` |
 | อัปโหลดรูป | `lib/profile/avatarUpload.js` | `api/upload.js` |
+| เพดานอ่านฐานข้อมูลต่อวัน (ค้นหาและรายการยาว) | — | `lib/read-budget.js`, `lib/request-guard.js` |
 | สถิติการใช้งาน | `lib/analytics.js`, `components/analytics/` | `api/analytics.js`, `api/admin/index.js` |
 | ข้อความไทย/อังกฤษ | `locales/th.json`, `locales/en.json` | |
 | สีและหน้าตารวม | `index.css` (บล็อก `@theme`) | |

@@ -1,14 +1,16 @@
 // หน้าที่: แคชคำตอบสาธารณะที่ทุกคนเห็นเหมือนกัน
 // Only call with a loader that cannot read viewer-specific data. Cookies and
 // authorization headers must never be copied onto these internal cache keys.
+import { withReadBudget } from './read-budget.js';
 import { consumeHeavyRead, rateLimitResponse } from './request-guard.js';
 
 const pendingByDatabase = new WeakMap();
 const restore = entry => new Response(entry.body, { status: entry.status, headers: entry.headers });
 
-// `heavy` is for keys the caller can vary freely (search text, IDs): each load is then counted.
+// `heavy` is for keys the caller can vary freely (search text, IDs): each load then counts towards
+// the caller's allowance. `budget` counts it towards the site's daily total.
 // Request headers never skip the cache, or anyone could make every request reach D1.
-export async function publicResponseCache(context, key, seconds, load, { heavy = false } = {}) {
+export async function publicResponseCache(context, key, seconds, load, { heavy = false, budget = heavy } = {}) {
   const cache = globalThis.caches?.default;
   try {
     const hit = await cache?.match(key);
@@ -30,7 +32,7 @@ export async function publicResponseCache(context, key, seconds, load, { heavy =
     if (!gate.allowed) return rateLimitResponse(gate);
   }
   const work = (async () => {
-    const response = await load();
+    const response = budget ? await withReadBudget(context, load) : await load(context.env);
     if (cache && response.ok) {
       const copy = response.clone();
       copy.headers.set('X-Public-Expires', String(Date.now() + seconds * 1000));

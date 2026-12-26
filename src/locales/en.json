@@ -1372,6 +1372,7 @@
     "forbidden": "You don’t have access to do this.",
     "requestLarge": "This is too much data to send at once. Use fewer items or a smaller file.",
     "unavailable": "The service isn’t available right now. Try again soon.",
+    "dailySearchLimit": "Search has reached today’s limit. Try again after 7:00 AM (Thailand time). The rest of the site still works.",
     "tooFast": "You’re doing this too quickly. Wait a moment, then try again.",
     "fieldLength": "{{field}} needs {{range}} characters.",
     "checkDetails": "Check the details you entered, then try again.",

@@ -68,7 +68,7 @@ try {
     async put(key, response) { entries.set(key.url, response.clone()); },
   } };
   let queries = 0;
-  const catalogDb = { prepare(sql) { queries++; return db.prepare(sql); } };
+  const catalogDb = { prepare(sql) { if (!sql.includes('auth_attempts')) queries++; return db.prepare(sql); } };
   const call = (path, database = catalogDb) => {
     const context = { request: new Request(`https://test${path}`, { headers: { Cookie: `tog_session=${'a'.repeat(64)}` } }), env: { tear_of_god_db: database }, data: {} };
     context.next = () => hashtags(context);

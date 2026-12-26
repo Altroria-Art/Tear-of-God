@@ -54,7 +54,8 @@ try {
   const entries = new Map();
   globalThis.caches = { default: { match: async key => entries.get(key.url)?.clone(), put: async (key, response) => entries.set(key.url, response.clone()) } };
   let queries = 0, reads = 0;
-  const traced = { prepare(sql) { const wrap = statement => ({ bind: (...args) => wrap(statement.bind(...args)), all: async () => { const result = await statement.all(); queries++; reads += result.meta.rows_read; return result; } }); return wrap(db.prepare(sql)); } };
+  const traced = { prepare(sql) { if (sql.includes('auth_attempts')) return db.prepare(sql); // the daily read counter is measured in daily-search-cap.mjs
+    const wrap = statement => ({ bind: (...args) => wrap(statement.bind(...args)), all: async () => { const result = await statement.all(); queries++; reads += result.meta.rows_read; return result; } }); return wrap(db.prepare(sql)); } };
   async function request(ids, { user, fresh = false, counters = false } = {}) {
     if (fresh) entries.clear();
     const context = { request: new Request('https://test/api/discover-boards?ids=' + encodeURIComponent(ids), { headers: { ...(user ? { Cookie: `session=${user}` } : {}) } }), env: { tear_of_god_db: traced, TEMPLATE_USAGE_COUNTERS: counters ? 'true' : 'false' }, data: { user: user ? { id: user } : null } };

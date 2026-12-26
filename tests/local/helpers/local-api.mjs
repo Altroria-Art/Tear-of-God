@@ -32,7 +32,7 @@ export async function openLocalApi() {
     io.reads = 0;
     const response = await middleware(context);
     await Promise.all(waiting);
-    return { status: response.status, body: await response.json(), reads: io.reads };
+    return { status: response.status, body: await response.json(), reads: io.reads, headers: response.headers };
   }
   return { db, env, call, close: () => mf.dispose() };
 }
